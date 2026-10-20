@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #F5F7F8;
+  color: #243047;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --primary: #168447;
+  --primary-dark: #116638;
+  --primary-light: #1a9e55;
+  --bg: #F5F7F8;
+  --border: #E2E8F0;
+  --text: #243047;
+  --muted: #64748B;
+  --success: #16A34A;
+  --warning: #D97706;
+  --error: #DC2626;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F7F8;
+}
+::-webkit-scrollbar-thumb {
+  background: #168447;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #116638;
+}
+
+/* ERP card utility */
+@layer components {
+  .erp-card {
+    @apply bg-white rounded-lg shadow-sm border border-brand-border;
+  }
+
+  .erp-table th {
+    @apply text-xs font-semibold text-brand-muted uppercase tracking-wider bg-gray-50 px-4 py-3;
+  }
+
+  .erp-table td {
+    @apply text-sm text-brand-text px-4 py-2.5 border-b border-brand-border;
+  }
+}
+
+/* Focus ring override */
+*:focus-visible {
+  outline: 2px solid #168447;
+  outline-offset: 2px;
+}
