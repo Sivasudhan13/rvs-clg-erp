@@ -56,6 +56,10 @@ const InternalExamAttendance = lazy(() => import('../pages/academics/InternalExa
 
 // Reports pages
 const ReportsDashboard = lazy(() => import('../pages/reports/ReportsDashboard.jsx'));
+
+// Profile pages
+const MyProfile = lazy(() => import('../pages/profile/MyProfile.jsx'));
+const ChangePassword = lazy(() => import('../pages/profile/ChangePassword.jsx'));
 const StudentReport = lazy(() => import('../pages/reports/StudentReport.jsx'));
 const FacultyReport = lazy(() => import('../pages/reports/FacultyReport.jsx'));
 const AttendanceReport = lazy(() => import('../pages/reports/AttendanceReport.jsx'));
@@ -155,6 +159,10 @@ export default function AppRoutes() {
             <Route path="/academics/branches" element={<Departments />} />
             <Route path="/academics/degrees" element={<Programs />} />
             <Route path="/academics/academic-terms" element={<Batches />} />
+
+            {/* Profile */}
+            <Route path="/profile" element={<MyProfile />} />
+            <Route path="/change-password" element={<ChangePassword />} />
 
             {/* Reports */}
             <Route path="/reports" element={<ReportsDashboard />} />

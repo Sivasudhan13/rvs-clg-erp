@@ -4,6 +4,7 @@ import AuditLog from '../models/AuditLog.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { getPagination, paginatedResponse } from '../utils/pagination.js';
+import { NODE_ENV } from '../config/env.js';
 
 /**
  * GET /api/users
@@ -199,7 +200,8 @@ export const toggleUserStatus = asyncHandler(async (req, res) => {
 
 /**
  * POST /api/users/:id/photo
- * Upload / replace profile photo
+ * Upload / replace profile photo. File is stored on disk via multer diskStorage.
+ * Only the relative URL path is stored in the User document (not base64).
  */
 export const uploadProfilePhoto = asyncHandler(async (req, res) => {
   if (!req.file) {
@@ -211,9 +213,9 @@ export const uploadProfilePhoto = asyncHandler(async (req, res) => {
     throw ApiError.notFound('User not found');
   }
 
-  // Store as base64 data URL or a path
-  const photoData = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
-  user.profilePhoto = photoData;
+  // Store the public URL path so the frontend can load it via /uploads/profiles/<filename>
+  const photoPath = `/uploads/profiles/${req.file.filename}`;
+  user.profilePhoto = photoPath;
   await user.save({ validateBeforeSave: false });
 
   res.status(200).json({
@@ -258,11 +260,15 @@ export const resetUserCredentials = asyncHandler(async (req, res) => {
     ipAddress: req.ip,
   }).catch(() => {});
 
-  res.status(200).json({
+  // In production, tempPassword would be delivered via email.
+  // Only expose it in the response body during development.
+  const responseData = {
     success: true,
     message: 'Credentials reset. User must change password on next login.',
-    // In production, this would be delivered via email.
-    // Exposed here for development/admin handoff:
-    data: { tempPassword },
-  });
+  };
+  if (NODE_ENV === 'development') {
+    responseData.data = { tempPassword };
+  }
+
+  res.status(200).json(responseData);
 });

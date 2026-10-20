@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import multer from 'multer';
 import {
   getAllUsers,
@@ -15,11 +17,24 @@ import authorize from '../middleware/authorize.js';
 import validateRequest from '../middleware/validateRequest.js';
 import { createUserSchema, updateUserSchema, updateRoleSchema } from '../validators/user.validator.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const router = Router();
 
-// Multer: memory storage, 2MB limit, images only
+// Multer: disk storage in backend/uploads/profiles, 2MB limit, images only
+const storage = multer.diskStorage({
+  destination(_req, _file, cb) {
+    cb(null, path.join(__dirname, '..', '..', 'uploads', 'profiles'));
+  },
+  filename(_req, file, cb) {
+    const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
+    cb(null, `photo-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
+  },
+});
+
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage,
   limits: { fileSize: 2 * 1024 * 1024 },
   fileFilter(_req, file, cb) {
     if (file.mimetype.startsWith('image/')) {

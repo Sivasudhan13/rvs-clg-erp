@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   MdDashboard,
@@ -114,7 +114,6 @@ const getIcon = (name) => iconMap[name] || MdDashboard;
  */
 export default function MegaMenu({ items = [], onClose, onNavigate }) {
   const { pathname } = useLocation();
-  const menuRef = useRef(null);
 
   // Close on Escape
   useEffect(() => {
@@ -125,17 +124,9 @@ export default function MegaMenu({ items = [], onClose, onNavigate }) {
     return () => document.removeEventListener('keydown', handler);
   }, [onClose]);
 
-  // Close on outside click
-  useEffect(() => {
-    const handler = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        onClose();
-      }
-    };
-    // Use capture so we catch clicks on other parts of the layout
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [onClose]);
+  // Close on outside click — handled exclusively by the backdrop onClick below.
+  // Removed the redundant document mousedown listener that caused onClose to fire
+  // twice on the same outside click.
 
   if (!items || items.length === 0) return null;
 
@@ -150,7 +141,6 @@ export default function MegaMenu({ items = [], onClose, onNavigate }) {
 
       {/* Menu panel */}
       <div
-        ref={menuRef}
         className="absolute top-0 left-0 right-0 bg-white shadow-xl border-b border-[#E2E8F0] pointer-events-auto max-h-[80vh] overflow-y-auto"
         role="dialog"
         aria-label="Navigation menu"
