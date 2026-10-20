@@ -1,0 +1,15 @@
+import React from 'react';
+import { MdUploadFile } from 'react-icons/md';
+import PageHeader from '../../components/layout/PageHeader.jsx';
+import EmptyState from '../../components/common/EmptyState.jsx';
+
+export default function InternalMarks() {
+  return (
+    <div>
+      <PageHeader title="Upload Internal Marks" />
+      <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm">
+        <EmptyState icon={MdUploadFile} title="Upload Internal Marks" description="Internal marks upload module is under development." />
+      </div>
+    </div>
+  );
+}
