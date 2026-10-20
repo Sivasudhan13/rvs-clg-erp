@@ -1,0 +1,268 @@
+import bcrypt from 'bcryptjs';
+import User from '../models/User.js';
+import AuditLog from '../models/AuditLog.js';
+import ApiError from '../utils/ApiError.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import { getPagination, paginatedResponse } from '../utils/pagination.js';
+
+/**
+ * GET /api/users
+ * Paginated list with search and filters
+ */
+export const getAllUsers = asyncHandler(async (req, res) => {
+  const { skip, limit, page } = getPagination(req.query);
+  const { search, role, isActive, department, userType } = req.query;
+
+  const filter = {};
+
+  if (search) {
+    const regex = new RegExp(search, 'i');
+    filter.$or = [
+      { firstName: regex },
+      { lastName: regex },
+      { email: regex },
+      { employeeId: regex },
+    ];
+  }
+
+  if (role) filter.role = role;
+  if (isActive !== undefined) filter.isActive = isActive === 'true';
+  if (department) filter.department = department;
+  if (userType) filter.userType = userType;
+
+  const [users, total] = await Promise.all([
+    User.find(filter)
+      .populate('department', 'name code')
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 }),
+    User.countDocuments(filter),
+  ]);
+
+  res.status(200).json({
+    success: true,
+    ...paginatedResponse(users, total, page, limit),
+  });
+});
+
+/**
+ * GET /api/users/:id
+ */
+export const getUserById = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id)
+    .populate('department', 'name code')
+    .populate('reportingManager', 'firstName lastName email');
+
+  if (!user) {
+    throw ApiError.notFound('User not found');
+  }
+
+  res.status(200).json({ success: true, data: { user } });
+});
+
+/**
+ * POST /api/users
+ * Admin creates a new user
+ */
+export const createUser = asyncHandler(async (req, res) => {
+  const { email, employeeId } = req.body;
+
+  // Check for duplicate email
+  const emailExists = await User.findOne({ email });
+  if (emailExists) {
+    throw ApiError.conflict('Email already in use');
+  }
+
+  // Check for duplicate employeeId if provided
+  if (employeeId) {
+    const empExists = await User.findOne({ employeeId });
+    if (empExists) {
+      throw ApiError.conflict('Employee ID already in use');
+    }
+  }
+
+  const user = await User.create(req.body);
+
+  await AuditLog.create({
+    action: 'CREATE_USER',
+    entity: 'User',
+    entityId: user._id,
+    performedBy: req.user._id,
+    ipAddress: req.ip,
+    newData: { email: user.email, role: user.role },
+  }).catch(() => {});
+
+  res.status(201).json({
+    success: true,
+    message: 'User created successfully',
+    data: { user },
+  });
+});
+
+/**
+ * PATCH /api/users/:id
+ * Update allowed fields (not password, not role)
+ */
+export const updateUser = asyncHandler(async (req, res) => {
+  // Disallow modifying sensitive fields via this endpoint
+  const { password, role, ...updateData } = req.body;
+
+  const user = await User.findByIdAndUpdate(
+    req.params.id,
+    { $set: updateData },
+    { new: true, runValidators: true }
+  )
+    .populate('department', 'name code')
+    .populate('reportingManager', 'firstName lastName email');
+
+  if (!user) {
+    throw ApiError.notFound('User not found');
+  }
+
+  await AuditLog.create({
+    action: 'UPDATE_USER',
+    entity: 'User',
+    entityId: user._id,
+    performedBy: req.user._id,
+    ipAddress: req.ip,
+    newData: updateData,
+  }).catch(() => {});
+
+  res.status(200).json({
+    success: true,
+    message: 'User updated successfully',
+    data: { user },
+  });
+});
+
+/**
+ * PATCH /api/users/:id/role
+ * super_admin only — change user role
+ */
+export const updateUserRole = asyncHandler(async (req, res) => {
+  const { role } = req.body;
+
+  const user = await User.findByIdAndUpdate(
+    req.params.id,
+    { $set: { role } },
+    { new: true, runValidators: true }
+  );
+
+  if (!user) {
+    throw ApiError.notFound('User not found');
+  }
+
+  await AuditLog.create({
+    action: 'UPDATE_ROLE',
+    entity: 'User',
+    entityId: user._id,
+    performedBy: req.user._id,
+    ipAddress: req.ip,
+    newData: { role },
+  }).catch(() => {});
+
+  res.status(200).json({
+    success: true,
+    message: 'User role updated successfully',
+    data: { user },
+  });
+});
+
+/**
+ * PATCH /api/users/:id/status
+ * Toggle isActive
+ */
+export const toggleUserStatus = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id);
+  if (!user) {
+    throw ApiError.notFound('User not found');
+  }
+
+  user.isActive = !user.isActive;
+  await user.save({ validateBeforeSave: false });
+
+  await AuditLog.create({
+    action: user.isActive ? 'ACTIVATE_USER' : 'DEACTIVATE_USER',
+    entity: 'User',
+    entityId: user._id,
+    performedBy: req.user._id,
+    ipAddress: req.ip,
+    newData: { isActive: user.isActive },
+  }).catch(() => {});
+
+  res.status(200).json({
+    success: true,
+    message: `User ${user.isActive ? 'activated' : 'deactivated'} successfully`,
+    data: { user },
+  });
+});
+
+/**
+ * POST /api/users/:id/photo
+ * Upload / replace profile photo
+ */
+export const uploadProfilePhoto = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    throw ApiError.badRequest('No file uploaded');
+  }
+
+  const user = await User.findById(req.params.id);
+  if (!user) {
+    throw ApiError.notFound('User not found');
+  }
+
+  // Store as base64 data URL or a path
+  const photoData = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+  user.profilePhoto = photoData;
+  await user.save({ validateBeforeSave: false });
+
+  res.status(200).json({
+    success: true,
+    message: 'Profile photo updated',
+    data: { profilePhoto: user.profilePhoto },
+  });
+});
+
+/**
+ * PATCH /api/users/:id/reset-credentials
+ * Admin resets a user's password to a temporary one
+ */
+export const resetUserCredentials = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id);
+  if (!user) {
+    throw ApiError.notFound('User not found');
+  }
+
+  // Generate 10-char temporary password
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#!';
+  let tempPassword = '';
+  for (let i = 0; i < 10; i++) {
+    tempPassword += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+
+  const hash = await bcrypt.hash(tempPassword, 12);
+  user.password = hash; // Already hashed — skip pre-save hook double-hash
+  user.passwordResetRequired = true;
+
+  // Save without triggering the pre-save password hashing again
+  await User.updateOne(
+    { _id: user._id },
+    { $set: { password: hash, passwordResetRequired: true } }
+  );
+
+  await AuditLog.create({
+    action: 'RESET_CREDENTIALS',
+    entity: 'User',
+    entityId: user._id,
+    performedBy: req.user._id,
+    ipAddress: req.ip,
+  }).catch(() => {});
+
+  res.status(200).json({
+    success: true,
+    message: 'Credentials reset. User must change password on next login.',
+    // In production, this would be delivered via email.
+    // Exposed here for development/admin handoff:
+    data: { tempPassword },
+  });
+});
