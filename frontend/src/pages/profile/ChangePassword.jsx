@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { MdLock, MdVisibility, MdVisibilityOff, MdSave, MdCancel } from 'react-icons/md';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import { changePassword } from '../../services/authService.js';
+import { useToast } from '../../hooks/useToast.jsx';
 
 const schema = z
   .object({
@@ -62,8 +63,8 @@ function PasswordInput({ registration, error, placeholder }) {
 
 export default function ChangePassword() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [serverError, setServerError] = useState('');
-  const [toast, setToast] = useState(null);
 
   const {
     register,
@@ -76,9 +77,8 @@ export default function ChangePassword() {
     setServerError('');
     try {
       await changePassword({ oldPassword: data.oldPassword, newPassword: data.newPassword });
-      setToast({ type: 'success', msg: 'Password changed successfully.' });
+      toast.success('Password changed successfully.');
       reset();
-      setTimeout(() => setToast(null), 3500);
     } catch (err) {
       const msg =
         err?.response?.data?.message ?? 'Failed to change password. Please try again.';
@@ -156,14 +156,6 @@ export default function ChangePassword() {
         </div>
       </div>
 
-      {toast && (
-        <div
-          className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-lg shadow-lg text-sm text-white
-            ${toast.type === 'success' ? 'bg-[#168447]' : 'bg-[#DC2626]'}`}
-        >
-          {toast.msg}
-        </div>
-      )}
     </div>
   );
 }

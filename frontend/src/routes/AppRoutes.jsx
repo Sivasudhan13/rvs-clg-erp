@@ -4,6 +4,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
 import ProtectedRoute from '../components/common/ProtectedRoute.jsx';
 import DashboardLayout from '../layouts/DashboardLayout.jsx';
 import AuthLayout from '../layouts/AuthLayout.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 
 // Auth pages
 const Login = lazy(() => import('../pages/auth/Login.jsx'));
@@ -86,6 +87,13 @@ function SuspenseWrapper({ children }) {
   );
 }
 
+// Role-based dashboard: faculty/hod see FacultyDashboard, everyone else sees AdminDashboard
+function RoleDashboard() {
+  const { user } = useAuth();
+  if (user?.role === 'faculty' || user?.role === 'hod') return <FacultyDashboard />;
+  return <AdminDashboard />;
+}
+
 export default function AppRoutes() {
   return (
     <SuspenseWrapper>
@@ -99,84 +107,90 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<AdminDashboard />} />
+            <Route path="/dashboard" element={<RoleDashboard />} />
             <Route path="/academics/faculty-dashboard" element={<FacultyDashboard />} />
 
-            {/* Master Settings */}
-            <Route path="/master-settings/management-dashboard" element={<ManagementDashboard />} />
-            <Route path="/master-settings/admin-dashboard" element={<ManagementDashboard />} />
-            <Route path="/master-settings/users" element={<UserList />} />
-            <Route path="/master-settings/users/:id/edit" element={<EditUser />} />
-            <Route path="/master-settings/create-staff" element={<CreateStaff />} />
-            <Route path="/master-settings/user-roles" element={<UserRoles />} />
-            <Route path="/master-settings/login-credentials" element={<LoginCredentials />} />
-            <Route path="/master-settings/user-audits" element={<UserAudits />} />
-            <Route path="/master-settings/institution" element={<InstitutionDetails />} />
-            <Route path="/master-settings/erp-settings" element={<ERPSettings />} />
-            <Route path="/master-settings/sections" element={<SectionManagement />} />
-            <Route path="/master-settings/upload-profile" element={<UserList />} />
-            <Route path="/master-settings/workflow" element={<ManagementDashboard />} />
-            <Route path="/master-settings/report-footer" element={<ERPSettings />} />
-            <Route path="/master-settings/batch-reports" element={<ManagementDashboard />} />
+            {/* Master Settings — admin/super_admin only */}
+            <Route element={<ProtectedRoute requiredRoles={['super_admin', 'admin']} />}>
+              <Route path="/master-settings/management-dashboard" element={<ManagementDashboard />} />
+              <Route path="/master-settings/admin-dashboard" element={<ManagementDashboard />} />
+              <Route path="/master-settings/users" element={<UserList />} />
+              <Route path="/master-settings/users/:id/edit" element={<EditUser />} />
+              <Route path="/master-settings/create-staff" element={<CreateStaff />} />
+              <Route path="/master-settings/user-roles" element={<UserRoles />} />
+              <Route path="/master-settings/login-credentials" element={<LoginCredentials />} />
+              <Route path="/master-settings/user-audits" element={<UserAudits />} />
+              <Route path="/master-settings/institution" element={<InstitutionDetails />} />
+              <Route path="/master-settings/erp-settings" element={<ERPSettings />} />
+              <Route path="/master-settings/sections" element={<SectionManagement />} />
+              <Route path="/master-settings/upload-profile" element={<UserList />} />
+              <Route path="/master-settings/workflow" element={<ManagementDashboard />} />
+              <Route path="/master-settings/report-footer" element={<ERPSettings />} />
+              <Route path="/master-settings/batch-reports" element={<ManagementDashboard />} />
+            </Route>
 
-            {/* Academics */}
-            <Route path="/academics/students" element={<StudentList />} />
-            <Route path="/academics/students/:id" element={<StudentProfile />} />
-            <Route path="/academics/student-promote" element={<StudentPromotion />} />
-            <Route path="/academics/departments" element={<Departments />} />
-            <Route path="/academics/programs" element={<Programs />} />
-            <Route path="/academics/regulations" element={<Regulations />} />
-            <Route path="/academics/batches" element={<Batches />} />
-            <Route path="/academics/courses" element={<Courses />} />
-            <Route path="/academics/program-courses" element={<ProgramCourses />} />
-            <Route path="/academics/faculty-directory" element={<FacultyDirectory />} />
-            <Route path="/academics/faculty-swap" element={<FacultySwap />} />
-            <Route path="/academics/lesson-plans" element={<LessonPlans />} />
-            <Route path="/academics/attendance" element={<Attendance />} />
-            <Route path="/academics/unlock-attendance" element={<UnlockAttendance />} />
-            <Route path="/academics/internal-marks" element={<InternalMarks />} />
-            <Route path="/academics/timetable" element={<Timetable />} />
-            <Route path="/academics/academic-calendar" element={<AcademicCalendar />} />
-            <Route path="/academics/assessment-schedule" element={<AssessmentSchedule />} />
-            <Route path="/academics/assessment-components" element={<AssessmentComponents />} />
-            <Route path="/academics/halls" element={<HallManagement />} />
-            <Route path="/academics/hall-tickets" element={<HallTickets />} />
-            <Route path="/academics/theory-marks" element={<TheoryMarks />} />
-            <Route path="/academics/practical-marks" element={<PracticalMarks />} />
-            <Route path="/academics/results" element={<Results />} />
-            <Route path="/academics/result-check" element={<ResultCheck />} />
-            <Route path="/academics/ese-valuation" element={<ESEValuation />} />
-            <Route path="/academics/internal-exam-attendance" element={<InternalExamAttendance />} />
-            <Route path="/academics/hour-settings" element={<Timetable />} />
-            <Route path="/academics/dept-calendar" element={<AcademicCalendar />} />
-            <Route path="/academics/groups" element={<Departments />} />
-            <Route path="/academics/professor-allocation" element={<FacultyDirectory />} />
-            <Route path="/academics/prev-course-schedule" element={<Courses />} />
-            <Route path="/academics/elective-count" element={<Courses />} />
-            <Route path="/academics/cia-hall-allocation" element={<HallManagement />} />
-            <Route path="/academics/student-upload-course" element={<StudentList />} />
-            <Route path="/academics/staff-lesson-plans" element={<LessonPlans />} />
-            <Route path="/academics/branches" element={<Departments />} />
-            <Route path="/academics/degrees" element={<Programs />} />
-            <Route path="/academics/academic-terms" element={<Batches />} />
+            {/* Academics — super_admin, admin, hod, faculty */}
+            <Route element={<ProtectedRoute requiredRoles={['super_admin', 'admin', 'hod', 'faculty']} />}>
+              <Route path="/academics/students" element={<StudentList />} />
+              <Route path="/academics/students/:id" element={<StudentProfile />} />
+              <Route path="/academics/student-promote" element={<StudentPromotion />} />
+              <Route path="/academics/departments" element={<Departments />} />
+              <Route path="/academics/programs" element={<Programs />} />
+              <Route path="/academics/regulations" element={<Regulations />} />
+              <Route path="/academics/batches" element={<Batches />} />
+              <Route path="/academics/courses" element={<Courses />} />
+              <Route path="/academics/program-courses" element={<ProgramCourses />} />
+              <Route path="/academics/faculty-directory" element={<FacultyDirectory />} />
+              <Route path="/academics/faculty-swap" element={<FacultySwap />} />
+              <Route path="/academics/lesson-plans" element={<LessonPlans />} />
+              <Route path="/academics/attendance" element={<Attendance />} />
+              <Route path="/academics/unlock-attendance" element={<UnlockAttendance />} />
+              <Route path="/academics/internal-marks" element={<InternalMarks />} />
+              <Route path="/academics/timetable" element={<Timetable />} />
+              <Route path="/academics/academic-calendar" element={<AcademicCalendar />} />
+              <Route path="/academics/assessment-schedule" element={<AssessmentSchedule />} />
+              <Route path="/academics/assessment-components" element={<AssessmentComponents />} />
+              <Route path="/academics/halls" element={<HallManagement />} />
+              <Route path="/academics/hall-tickets" element={<HallTickets />} />
+              <Route path="/academics/theory-marks" element={<TheoryMarks />} />
+              <Route path="/academics/practical-marks" element={<PracticalMarks />} />
+              <Route path="/academics/results" element={<Results />} />
+              <Route path="/academics/result-check" element={<ResultCheck />} />
+              <Route path="/academics/ese-valuation" element={<ESEValuation />} />
+              <Route path="/academics/internal-exam-attendance" element={<InternalExamAttendance />} />
+              <Route path="/academics/hour-settings" element={<Timetable />} />
+              <Route path="/academics/dept-calendar" element={<AcademicCalendar />} />
+              <Route path="/academics/groups" element={<Departments />} />
+              <Route path="/academics/professor-allocation" element={<FacultyDirectory />} />
+              <Route path="/academics/prev-course-schedule" element={<Courses />} />
+              <Route path="/academics/elective-count" element={<Courses />} />
+              <Route path="/academics/cia-hall-allocation" element={<HallManagement />} />
+              <Route path="/academics/student-upload-course" element={<StudentList />} />
+              <Route path="/academics/staff-lesson-plans" element={<LessonPlans />} />
+              <Route path="/academics/branches" element={<Departments />} />
+              <Route path="/academics/degrees" element={<Programs />} />
+              <Route path="/academics/academic-terms" element={<Batches />} />
+            </Route>
 
-            {/* Profile */}
+            {/* Profile — all authenticated users */}
             <Route path="/profile" element={<MyProfile />} />
             <Route path="/change-password" element={<ChangePassword />} />
 
-            {/* Reports */}
-            <Route path="/reports" element={<ReportsDashboard />} />
-            <Route path="/reports/students" element={<StudentReport />} />
-            <Route path="/reports/faculty" element={<FacultyReport />} />
-            <Route path="/reports/attendance" element={<AttendanceReport />} />
-            <Route path="/reports/courses" element={<CourseReport />} />
-            <Route path="/reports/batches" element={<BatchReport />} />
-            <Route path="/reports/results" element={<ResultReport />} />
-            <Route path="/reports/lesson-plans" element={<LessonPlanReport />} />
-            <Route path="/reports/examinations" element={<ReportsDashboard />} />
-            <Route path="/reports/missing-attendance" element={<AttendanceReport />} />
-            <Route path="/reports/user-audits" element={<ReportsDashboard />} />
-            <Route path="/reports/promotions" element={<ReportsDashboard />} />
+            {/* Reports — super_admin, admin, hod, faculty */}
+            <Route element={<ProtectedRoute requiredRoles={['super_admin', 'admin', 'hod', 'faculty']} />}>
+              <Route path="/reports" element={<ReportsDashboard />} />
+              <Route path="/reports/students" element={<StudentReport />} />
+              <Route path="/reports/faculty" element={<FacultyReport />} />
+              <Route path="/reports/attendance" element={<AttendanceReport />} />
+              <Route path="/reports/courses" element={<CourseReport />} />
+              <Route path="/reports/batches" element={<BatchReport />} />
+              <Route path="/reports/results" element={<ResultReport />} />
+              <Route path="/reports/lesson-plans" element={<LessonPlanReport />} />
+              <Route path="/reports/examinations" element={<ReportsDashboard />} />
+              <Route path="/reports/missing-attendance" element={<AttendanceReport />} />
+              <Route path="/reports/user-audits" element={<ReportsDashboard />} />
+              <Route path="/reports/promotions" element={<ReportsDashboard />} />
+            </Route>
           </Route>
         </Route>
 

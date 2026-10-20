@@ -3,16 +3,26 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { MdArrowBack, MdSave, MdRefresh, MdCancel } from 'react-icons/md';
+import dayjs from 'dayjs';
+import {
+  MdArrowBack, MdSave, MdRefresh, MdCancel, MdLockReset, MdEdit,
+} from 'react-icons/md';
 import PageHeader from '../../components/layout/PageHeader.jsx';
+import LoadingSpinner from '../../components/common/LoadingSpinner.jsx';
+import ErrorState from '../../components/common/ErrorState.jsx';
+import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
+import Modal from '../../components/common/Modal.jsx';
+import { useToast } from '../../hooks/useToast.jsx';
+import * as userService from '../../services/userService.js';
+import * as departmentService from '../../services/departmentService.js';
+import { useAuth } from '../../hooks/useAuth.js';
 
 const schema = z.object({
-  userType: z.string().min(1, 'Required'),
-  prefix: z.string().min(1, 'Required'),
-  firstName: z.string().min(1, 'First name is required'),
+  prefix: z.string().optional(),
+  firstName: z.string().min(2, 'First name must be at least 2 characters'),
   middleName: z.string().optional(),
-  lastName: z.string().min(1, 'Last name is required'),
-  gender: z.string().min(1, 'Required'),
+  lastName: z.string().min(2, 'Last name must be at least 2 characters'),
+  gender: z.string().optional(),
   dateOfBirth: z.string().optional(),
   email: z.string().min(1, 'Email is required').email('Enter a valid email'),
   altMobile: z
@@ -29,40 +39,8 @@ const schema = z.object({
   joiningDate: z.string().optional(),
   employmentStatus: z.string().optional(),
   experience: z.string().optional(),
-  reportingManager: z.string().optional(),
-  profileStatus: z.string().optional(),
-  loginRequired: z.string().optional(),
-  role: z.string().optional(),
   isActive: z.boolean().optional(),
 });
-
-const sampleUser = {
-  userId: 'USR001',
-  userType: 'Staff',
-  prefix: 'Dr',
-  firstName: 'Ramesh',
-  middleName: '',
-  lastName: 'Kumar',
-  gender: 'Male',
-  dateOfBirth: '1985-04-15',
-  email: 'ramesh.kumar@college.edu',
-  altMobile: '9876543210',
-  motherTongue: 'Tamil',
-  geoArea: 'Urban',
-  religion: 'Hindu',
-  caste: '',
-  employeeId: 'EMP001',
-  department: 'CSE',
-  designation: 'Associate Professor',
-  joiningDate: '2018-07-01',
-  employmentStatus: 'active',
-  experience: '6',
-  reportingManager: '',
-  profileStatus: 'active',
-  loginRequired: 'Yes',
-  role: 'faculty',
-  isActive: true,
-};
 
 const SectionTitle = ({ children }) => (
   <h3 className="text-sm font-semibold text-[#243047] bg-[#F5F7F8] border border-[#E2E8F0] rounded px-3 py-2 mb-4">
@@ -88,8 +66,23 @@ const inputCls = (hasError) =>
 export default function EditUser() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [toast, setToast] = useState(null);
+  const { toast } = useToast();
+  const { user: currentUser } = useAuth();
+
+  const [fetchedUser, setFetchedUser] = useState(null);
+  const [departments, setDepartments] = useState([]);
+  const [pageLoading, setPageLoading] = useState(true);
+  const [pageError, setPageError] = useState(null);
+  const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
+
+  // Role change modal
+  const [roleModalOpen, setRoleModalOpen] = useState(false);
+  const [newRole, setNewRole] = useState('');
+  // Reset credentials
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [tempPassword, setTempPassword] = useState(null);
+  const [tempPasswordModal, setTempPasswordModal] = useState(false);
 
   const {
     register,
@@ -99,30 +92,133 @@ export default function EditUser() {
   } = useForm({ resolver: zodResolver(schema) });
 
   useEffect(() => {
-    // Pre-fill with mock data for id='1', else empty defaults
-    if (id === '1') {
-      reset(sampleUser);
+    let cancelled = false;
+    async function load() {
+      setPageLoading(true);
+      setPageError(null);
+      try {
+        const [userRes, deptRes] = await Promise.all([
+          userService.getUserById(id),
+          departmentService.getDepartments({ isActive: true, limit: 100 }),
+        ]);
+        if (!cancelled) {
+          const u = userRes.data;
+          setFetchedUser(u);
+          setDepartments(deptRes.data ?? []);
+          reset({
+            prefix: u.prefix ?? '',
+            firstName: u.firstName ?? '',
+            middleName: u.middleName ?? '',
+            lastName: u.lastName ?? '',
+            gender: u.gender ?? '',
+            dateOfBirth: u.dateOfBirth ? u.dateOfBirth.slice(0, 10) : '',
+            email: u.email ?? '',
+            altMobile: u.altMobile ?? '',
+            motherTongue: u.motherTongue ?? '',
+            geoArea: u.geoArea ?? '',
+            religion: u.religion ?? '',
+            caste: u.caste ?? '',
+            employeeId: u.employeeId ?? '',
+            department: u.department?._id ?? u.department ?? '',
+            designation: u.designation ?? '',
+            joiningDate: u.joiningDate ? u.joiningDate.slice(0, 10) : '',
+            employmentStatus: u.employmentStatus ?? '',
+            experience: u.experience ? String(u.experience) : '',
+            isActive: u.isActive ?? true,
+          });
+        }
+      } catch (err) {
+        if (!cancelled) setPageError(err?.message || 'Failed to load user.');
+      } finally {
+        if (!cancelled) setPageLoading(false);
+      }
     }
+    load();
+    return () => { cancelled = true; };
   }, [id, reset]);
 
   const onSubmit = async (data) => {
-    await new Promise((r) => setTimeout(r, 600));
-    console.log('Saved:', data);
-    setToast({ type: 'success', msg: 'User profile updated successfully.' });
-    setTimeout(() => setToast(null), 3500);
+    try {
+      // Build payload — only send defined non-empty fields
+      const payload = {};
+      Object.entries(data).forEach(([k, v]) => {
+        if (v !== undefined && v !== '') payload[k] = v;
+      });
+
+      await userService.updateUser(id, payload);
+
+      // Upload photo if changed
+      if (photoFile) {
+        const fd = new FormData();
+        fd.append('photo', photoFile);
+        await userService.uploadPhoto(id, fd);
+      }
+
+      toast.success('User profile updated successfully.');
+      navigate('/master-settings/users');
+    } catch (err) {
+      toast.error(err?.message || 'Failed to update user.');
+    }
   };
 
   const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
+      setPhotoFile(file);
       setPhotoPreview(URL.createObjectURL(file));
     }
   };
 
+  const handleRoleChange = async () => {
+    if (!newRole) return;
+    try {
+      await userService.updateRole(id, newRole);
+      toast.success('Role updated successfully.');
+      setRoleModalOpen(false);
+      // Refresh user data
+      const res = await userService.getUserById(id);
+      setFetchedUser(res.data);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to update role.');
+    }
+  };
+
+  const handleResetCredentials = async () => {
+    try {
+      const res = await userService.resetCredentials(id);
+      setResetConfirmOpen(false);
+      if (res.data?.tempPassword) {
+        setTempPassword(res.data.tempPassword);
+        setTempPasswordModal(true);
+      } else {
+        toast.success('Credentials reset. Temporary password sent to user.');
+      }
+    } catch (err) {
+      toast.error(err?.message || 'Failed to reset credentials.');
+      setResetConfirmOpen(false);
+    }
+  };
+
+  const initials = fetchedUser
+    ? `${fetchedUser.firstName?.[0] ?? ''}${fetchedUser.lastName?.[0] ?? ''}`.toUpperCase()
+    : 'U';
+
+  if (pageLoading) {
+    return (
+      <div className="flex justify-center py-12">
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
+
+  if (pageError) {
+    return <ErrorState message={pageError} onRetry={() => window.location.reload()} />;
+  }
+
   return (
     <div>
       <PageHeader
-        title={`Edit User${id ? ` — ID: ${id}` : ''}`}
+        title={`Edit User — ${fetchedUser?.firstName ?? ''} ${fetchedUser?.lastName ?? ''}`}
         actions={
           <button
             onClick={() => navigate(-1)}
@@ -136,118 +232,95 @@ export default function EditUser() {
       />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-
         {/* Section 1: Personal Information */}
         <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm p-5">
           <SectionTitle>Personal Information</SectionTitle>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
-            {/* User ID (read-only) */}
-            <Field label="User ID">
-              <input
-                readOnly
-                defaultValue={id === '1' ? sampleUser.userId : ''}
-                className={`${inputCls(false)} bg-[#F5F7F8] cursor-not-allowed`}
+          {/* Photo row */}
+          <div className="flex items-center gap-4 mb-5">
+            {photoPreview || fetchedUser?.profilePhoto ? (
+              <img
+                src={photoPreview ?? fetchedUser.profilePhoto}
+                alt="Profile"
+                className="w-14 h-14 rounded-full object-cover border border-[#E2E8F0] flex-shrink-0"
               />
-            </Field>
+            ) : (
+              <div className="w-14 h-14 rounded-full bg-[#168447] flex items-center justify-center flex-shrink-0">
+                <span className="text-white text-lg font-bold">{initials}</span>
+              </div>
+            )}
+            <div>
+              <label className="cursor-pointer">
+                <span className="text-xs font-medium px-2 py-1 rounded bg-[#168447]/10 text-[#168447] hover:bg-[#168447]/20 transition-colors">
+                  Change Photo
+                </span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePhotoChange}
+                  className="hidden"
+                />
+              </label>
+            </div>
+          </div>
 
-            {/* Basic User Type */}
-            <Field label="Basic User Type" required error={errors.userType?.message}>
-              <select {...register('userType')} className={inputCls(!!errors.userType)}>
-                <option value="">Select type</option>
-                {['Staff', 'Student', 'Admin'].map((v) => <option key={v} value={v}>{v}</option>)}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Field label="Prefix">
+              <select {...register('prefix')} className={inputCls(false)}>
+                <option value="">—</option>
+                {['Mr', 'Mrs', 'Ms', 'Dr', 'Prof'].map((v) => (
+                  <option key={v} value={v}>{v}</option>
+                ))}
               </select>
             </Field>
 
-            {/* Prefix */}
-            <Field label="Prefix" required error={errors.prefix?.message}>
-              <select {...register('prefix')} className={inputCls(!!errors.prefix)}>
-                <option value="">Select prefix</option>
-                {['Mr', 'Mrs', 'Ms', 'Dr'].map((v) => <option key={v} value={v}>{v}</option>)}
-              </select>
-            </Field>
-
-            {/* First Name */}
             <Field label="First Name" required error={errors.firstName?.message}>
               <input type="text" {...register('firstName')} className={inputCls(!!errors.firstName)} />
             </Field>
 
-            {/* Middle Name */}
             <Field label="Middle Name">
               <input type="text" {...register('middleName')} className={inputCls(false)} />
             </Field>
 
-            {/* Last Name */}
             <Field label="Last Name" required error={errors.lastName?.message}>
               <input type="text" {...register('lastName')} className={inputCls(!!errors.lastName)} />
             </Field>
 
-            {/* Gender */}
-            <Field label="Gender" required error={errors.gender?.message}>
-              <select {...register('gender')} className={inputCls(!!errors.gender)}>
+            <Field label="Gender">
+              <select {...register('gender')} className={inputCls(false)}>
                 <option value="">Select gender</option>
-                {['Male', 'Female', 'Other'].map((v) => <option key={v} value={v}>{v}</option>)}
+                {['Male', 'Female', 'Other'].map((v) => (
+                  <option key={v} value={v}>{v}</option>
+                ))}
               </select>
             </Field>
 
-            {/* Date of Birth */}
             <Field label="Date of Birth">
               <input type="date" {...register('dateOfBirth')} className={inputCls(false)} />
             </Field>
 
-            {/* College Email */}
             <Field label="College Email" required error={errors.email?.message}>
               <input type="email" {...register('email')} className={inputCls(!!errors.email)} />
             </Field>
 
-            {/* Alt Mobile */}
             <Field label="Alternative Mobile" error={errors.altMobile?.message}>
               <input type="tel" maxLength={10} {...register('altMobile')} className={inputCls(!!errors.altMobile)} />
             </Field>
 
-            {/* Mother Tongue */}
             <Field label="Mother Tongue">
               <input type="text" {...register('motherTongue')} className={inputCls(false)} />
             </Field>
 
-            {/* Geographical Area */}
             <Field label="Geographical Area">
               <input type="text" {...register('geoArea')} className={inputCls(false)} />
             </Field>
 
-            {/* Religion */}
             <Field label="Religion">
               <input type="text" {...register('religion')} className={inputCls(false)} />
             </Field>
 
-            {/* Caste */}
             <Field label="Caste">
               <input type="text" {...register('caste')} className={inputCls(false)} />
-            </Field>
-
-            {/* Profile Photo */}
-            <Field label="Profile Photograph">
-              <div className="flex items-center gap-3">
-                {photoPreview ? (
-                  <img
-                    src={photoPreview}
-                    alt="Preview"
-                    className="w-10 h-10 rounded-full object-cover border border-[#E2E8F0]"
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-full bg-[#168447] flex items-center justify-center flex-shrink-0">
-                    <span className="text-white text-sm font-bold">RK</span>
-                  </div>
-                )}
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoChange}
-                  className="text-xs text-[#64748B] file:mr-2 file:py-1 file:px-2 file:rounded file:border-0
-                    file:text-xs file:font-medium file:bg-[#168447]/10 file:text-[#168447]
-                    hover:file:bg-[#168447]/20"
-                />
-              </div>
             </Field>
           </div>
         </div>
@@ -259,18 +332,24 @@ export default function EditUser() {
             <Field label="Employee ID">
               <input type="text" {...register('employeeId')} className={inputCls(false)} />
             </Field>
+
             <Field label="Department">
               <select {...register('department')} className={inputCls(false)}>
                 <option value="">Select department</option>
-                {['CSE', 'ECE', 'MECH'].map((v) => <option key={v} value={v}>{v}</option>)}
+                {departments.map((d) => (
+                  <option key={d._id} value={d._id}>{d.name}</option>
+                ))}
               </select>
             </Field>
+
             <Field label="Designation">
               <input type="text" {...register('designation')} className={inputCls(false)} />
             </Field>
+
             <Field label="Joining Date">
               <input type="date" {...register('joiningDate')} className={inputCls(false)} />
             </Field>
+
             <Field label="Employment Status">
               <select {...register('employmentStatus')} className={inputCls(false)}>
                 <option value="">Select status</option>
@@ -279,11 +358,9 @@ export default function EditUser() {
                 <option value="resigned">Resigned</option>
               </select>
             </Field>
+
             <Field label="Experience (years)">
               <input type="text" {...register('experience')} className={inputCls(false)} />
-            </Field>
-            <Field label="Reporting Manager">
-              <input type="text" {...register('reportingManager')} className={inputCls(false)} />
             </Field>
           </div>
         </div>
@@ -292,61 +369,66 @@ export default function EditUser() {
         <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm p-5">
           <SectionTitle>Account Information</SectionTitle>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Field label="Profile Status">
-              <select {...register('profileStatus')} className={inputCls(false)}>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
-            </Field>
-
-            {/* Login Required radio */}
-            <Field label="Login Required">
-              <div className="flex gap-4 mt-1">
-                {['Yes', 'No'].map((v) => (
-                  <label key={v} className="flex items-center gap-1.5 text-sm text-[#243047] cursor-pointer">
-                    <input type="radio" value={v} {...register('loginRequired')} className="accent-[#168447]" />
-                    {v}
-                  </label>
-                ))}
-              </div>
-            </Field>
-
-            <Field label="Assigned Role">
-              <select {...register('role')} className={inputCls(false)}>
-                <option value="">Select role</option>
-                <option value="super_admin">Super Admin</option>
-                <option value="admin">Admin</option>
-                <option value="hod">HOD</option>
-                <option value="faculty">Faculty</option>
-                <option value="student">Student</option>
-              </select>
-            </Field>
-
-            {/* Account Active Status */}
             <Field label="Account Active Status">
               <label className="flex items-center gap-2 mt-1 cursor-pointer">
-                <input type="checkbox" {...register('isActive')} className="w-4 h-4 accent-[#168447] rounded" />
+                <input
+                  type="checkbox"
+                  {...register('isActive')}
+                  className="w-4 h-4 accent-[#168447] rounded"
+                />
                 <span className="text-sm text-[#243047]">Active</span>
               </label>
             </Field>
 
-            {/* Last Login (read-only) */}
+            <Field label="Assigned Role">
+              <div className="flex items-center gap-2">
+                <input
+                  readOnly
+                  value={fetchedUser?.role ?? '—'}
+                  className={`${inputCls(false)} bg-[#F5F7F8] cursor-not-allowed flex-1`}
+                />
+                <button
+                  type="button"
+                  onClick={() => { setNewRole(fetchedUser?.role ?? ''); setRoleModalOpen(true); }}
+                  className="p-2 text-[#168447] hover:bg-[#168447]/10 rounded transition-colors"
+                  title="Change role"
+                >
+                  <MdEdit className="text-base" />
+                </button>
+              </div>
+            </Field>
+
             <Field label="Last Login">
               <input
                 readOnly
-                defaultValue="---"
+                value={
+                  fetchedUser?.lastLogin
+                    ? dayjs(fetchedUser.lastLogin).format('DD MMM YYYY HH:mm')
+                    : '—'
+                }
                 className={`${inputCls(false)} bg-[#F5F7F8] cursor-not-allowed`}
               />
             </Field>
 
-            {/* Password Reset Status (read-only) */}
-            <Field label="Password Reset Status">
+            <Field label="Password Reset Required">
               <input
                 readOnly
-                defaultValue="Not Requested"
+                value={fetchedUser?.passwordResetRequired ? 'Yes' : 'No'}
                 className={`${inputCls(false)} bg-[#F5F7F8] cursor-not-allowed`}
               />
             </Field>
+          </div>
+
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={() => setResetConfirmOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium border border-[#E2E8F0]
+                text-[#64748B] rounded-lg hover:bg-[#F5F7F8] transition-colors"
+            >
+              <MdLockReset className="text-base" />
+              Reset Credentials
+            </button>
           </div>
         </div>
 
@@ -382,15 +464,81 @@ export default function EditUser() {
         </div>
       </form>
 
-      {/* Toast notification */}
-      {toast && (
-        <div
-          className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-lg shadow-lg text-sm text-white
-            ${toast.type === 'success' ? 'bg-[#168447]' : 'bg-[#DC2626]'}`}
+      {/* Role Change Modal */}
+      <Modal
+        isOpen={roleModalOpen}
+        onClose={() => setRoleModalOpen(false)}
+        title="Change User Role"
+        size="sm"
+      >
+        <p className="text-sm text-[#64748B] mb-3">Select a new role for this user.</p>
+        <select
+          value={newRole}
+          onChange={(e) => setNewRole(e.target.value)}
+          className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white text-[#243047]
+            focus:outline-none focus:ring-2 focus:ring-[#168447]/30 focus:border-[#168447] mb-4"
         >
-          {toast.msg}
+          <option value="">Select role</option>
+          {currentUser?.role === 'super_admin' && (
+            <option value="super_admin">Super Admin</option>
+          )}
+          <option value="admin">Admin</option>
+          <option value="hod">HOD</option>
+          <option value="faculty">Faculty</option>
+          <option value="student">Student</option>
+          <option value="staff">Staff</option>
+        </select>
+        <div className="flex gap-3 justify-end">
+          <button
+            onClick={() => setRoleModalOpen(false)}
+            className="px-4 py-2 text-sm font-medium text-[#64748B] bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleRoleChange}
+            className="px-4 py-2 text-sm font-medium text-white bg-[#168447] rounded-lg hover:bg-[#116638] transition-colors"
+          >
+            Update Role
+          </button>
         </div>
-      )}
+      </Modal>
+
+      {/* Reset Credentials Confirm */}
+      <ConfirmDialog
+        isOpen={resetConfirmOpen}
+        title="Reset Credentials"
+        message="This will generate a temporary password for this user. Continue?"
+        variant="warning"
+        confirmLabel="Reset"
+        onConfirm={handleResetCredentials}
+        onCancel={() => setResetConfirmOpen(false)}
+      />
+
+      {/* Temp Password Modal */}
+      <Modal
+        isOpen={tempPasswordModal}
+        onClose={() => { setTempPasswordModal(false); setTempPassword(null); }}
+        title="Temporary Password Generated"
+        size="sm"
+      >
+        <p className="text-sm text-[#64748B] mb-3">
+          Share this temporary password with the user.
+        </p>
+        <div className="bg-[#F5F7F8] border border-[#E2E8F0] rounded-lg p-3 font-mono text-base font-bold text-[#243047] text-center tracking-widest mb-4">
+          {tempPassword}
+        </div>
+        <button
+          onClick={() => {
+            navigator.clipboard?.writeText(tempPassword ?? '');
+            toast.success('Copied to clipboard!');
+          }}
+          className="w-full py-2 text-sm font-medium bg-[#168447] text-white rounded-lg
+            hover:bg-[#116638] transition-colors"
+        >
+          Copy to Clipboard
+        </button>
+      </Modal>
     </div>
   );
 }

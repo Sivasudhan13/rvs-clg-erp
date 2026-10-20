@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -14,6 +14,7 @@ const loginSchema = z.object({
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState('');
@@ -30,11 +31,15 @@ export default function Login() {
     setServerError('');
     try {
       await login(data);
-      navigate('/dashboard');
+      const destination = location.state?.from?.pathname || '/dashboard';
+      navigate(destination, { replace: true });
     } catch (err) {
-      setServerError(
-        err?.response?.data?.message || err?.message || 'Login failed. Please try again.'
-      );
+      const msg = err?.message || '';
+      if (msg.toLowerCase().includes('deactivated')) {
+        setServerError('Your account has been deactivated. Please contact the administrator.');
+      } else {
+        setServerError('Invalid email or password. Please try again.');
+      }
     }
   };
 

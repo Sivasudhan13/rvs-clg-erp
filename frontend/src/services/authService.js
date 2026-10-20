@@ -32,3 +32,10 @@ export const forgotPassword = (email) =>
  */
 export const changePassword = ({ oldPassword, newPassword }) =>
   api.post('/auth/change-password', { oldPassword, newPassword }).then((res) => res.data);
+
+/**
+ * Update the authenticated user's profile.
+ * @param {object} data
+ */
+export const updateProfile = (data) =>
+  api.patch('/auth/profile', data).then((res) => res.data);

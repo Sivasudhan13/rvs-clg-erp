@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { MdSave, MdRefresh, MdCancel } from 'react-icons/md';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
+import { useToast } from '../../hooks/useToast.jsx';
 
 const schema = z.object({
   prefix: z.string().min(1, 'Required'),
@@ -46,7 +47,7 @@ const Field = ({ label, required, children, error }) => (
 export default function MyProfile() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [toast, setToast] = useState(null);
+  const { toast } = useToast();
   const [photoPreview, setPhotoPreview] = useState(null);
 
   const {
@@ -75,8 +76,7 @@ export default function MyProfile() {
   const onSubmit = async (data) => {
     // Simulate save — in production call PATCH /api/users/:id
     await new Promise((r) => setTimeout(r, 500));
-    setToast({ type: 'success', msg: 'Profile updated successfully.' });
-    setTimeout(() => setToast(null), 3500);
+    toast.success('Profile updated successfully.');
   };
 
   const handlePhotoChange = (e) => {
@@ -261,14 +261,6 @@ export default function MyProfile() {
         </div>
       </form>
 
-      {toast && (
-        <div
-          className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-lg shadow-lg text-sm text-white
-            ${toast.type === 'success' ? 'bg-[#168447]' : 'bg-[#DC2626]'}`}
-        >
-          {toast.msg}
-        </div>
-      )}
     </div>
   );
 }
