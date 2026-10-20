@@ -11,8 +11,8 @@ import { useToast } from '../../hooks/useToast.jsx';
 import api from '../../services/api.js';
 
 const ACTION_OPTIONS = [
-  '', 'LOGIN', 'LOGOUT', 'CREATE_USER', 'UPDATE_USER', 'DELETE_USER',
-  'TOGGLE_STATUS', 'UPDATE_ROLE', 'RESET_CREDENTIALS', 'UPLOAD_PHOTO',
+  '', 'LOGIN', 'LOGOUT', 'CREATE_USER', 'UPDATE_USER',
+  'ACTIVATE_USER', 'DEACTIVATE_USER', 'UPDATE_ROLE', 'RESET_CREDENTIALS',
 ];
 
 export default function UserAudits() {

@@ -28,10 +28,12 @@ export const forgotPassword = (email) =>
 
 /**
  * Change the authenticated user's password.
- * @param {{ oldPassword: string, newPassword: string }} payload
+ * @param {{ oldPassword: string, newPassword: string, confirmPassword: string }} payload
  */
-export const changePassword = ({ oldPassword, newPassword }) =>
-  api.post('/auth/change-password', { oldPassword, newPassword }).then((res) => res.data);
+export const changePassword = ({ oldPassword, newPassword, confirmPassword }) =>
+  api
+    .post('/auth/change-password', { oldPassword, newPassword, confirmPassword })
+    .then((res) => res.data);
 
 /**
  * Update the authenticated user's profile.

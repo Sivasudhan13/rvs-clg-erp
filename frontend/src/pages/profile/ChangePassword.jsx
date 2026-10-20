@@ -76,12 +76,15 @@ export default function ChangePassword() {
   const onSubmit = async (data) => {
     setServerError('');
     try {
-      await changePassword({ oldPassword: data.oldPassword, newPassword: data.newPassword });
+      await changePassword({
+        oldPassword: data.oldPassword,
+        newPassword: data.newPassword,
+        confirmPassword: data.confirmPassword,
+      });
       toast.success('Password changed successfully.');
       reset();
     } catch (err) {
-      const msg =
-        err?.response?.data?.message ?? 'Failed to change password. Please try again.';
+      const msg = err?.message ?? 'Failed to change password. Please try again.';
       setServerError(msg);
     }
   };
