@@ -77,7 +77,7 @@ export const login = asyncHandler(async (req, res) => {
   }
 
   if (!user.isActive) {
-    throw ApiError.unauthorized('Your account has been deactivated. Contact admin.');
+    throw ApiError.unauthorized('Account deactivated. Contact your administrator.');
   }
 
   // Update last login timestamp
@@ -115,6 +115,7 @@ export const logout = asyncHandler(async (req, res) => {
     httpOnly: true,
     secure: NODE_ENV === 'production',
     sameSite: 'lax',
+    path: '/',
   });
 
   res.status(200).json({

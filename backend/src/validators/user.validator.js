@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 export const createUserSchema = z.object({
-  firstName: z.string().min(1, 'First name is required').trim(),
+  firstName: z.string().min(2, 'First name must be at least 2 characters').trim(),
   middleName: z.string().optional(),
-  lastName: z.string().min(1, 'Last name is required').trim(),
+  lastName: z.string().min(2, 'Last name must be at least 2 characters').trim(),
   email: z.string().email('Invalid email address').toLowerCase(),
   password: z.string().min(8, 'Password must be at least 8 characters'),
   role: z
@@ -43,6 +43,8 @@ export const updateUserSchema = z.object({
   reportingManager: z.string().optional(),
   isLoginRequired: z.boolean().optional(),
   userType: z.enum(['admin', 'faculty', 'student', 'staff']).optional(),
+}).refine((data) => Object.values(data).some((v) => v !== undefined), {
+  message: 'At least one field must be provided',
 });
 
 export const updateRoleSchema = z.object({

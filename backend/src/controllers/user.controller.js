@@ -143,6 +143,16 @@ export const updateUser = asyncHandler(async (req, res) => {
 export const updateUserRole = asyncHandler(async (req, res) => {
   const { role } = req.body;
 
+  // Prevent assigning super_admin unless actor is super_admin
+  if (role === 'super_admin' && req.user.role !== 'super_admin') {
+    throw ApiError.forbidden('Only super_admin can assign the super_admin role');
+  }
+
+  // Prevent changing your own role
+  if (req.params.id === req.user._id.toString()) {
+    throw ApiError.badRequest('You cannot change your own role');
+  }
+
   const user = await User.findByIdAndUpdate(
     req.params.id,
     { $set: { role } },
@@ -177,6 +187,11 @@ export const toggleUserStatus = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id);
   if (!user) {
     throw ApiError.notFound('User not found');
+  }
+
+  // Prevent self-deactivation
+  if (user._id.toString() === req.user._id.toString()) {
+    throw ApiError.badRequest('You cannot deactivate your own account');
   }
 
   user.isActive = !user.isActive;

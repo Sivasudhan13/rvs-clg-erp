@@ -15,6 +15,7 @@ import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import departmentRoutes from './routes/department.routes.js';
 import academicsRoutes from './routes/academics.routes.js';
+import auditLogRoutes from './routes/auditLog.routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -67,6 +68,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/departments', departmentRoutes);
 app.use('/api/academics', academicsRoutes);
+app.use('/api/audit-logs', auditLogRoutes);
 
 // 404 handler for unmatched routes
 app.use(notFound);
