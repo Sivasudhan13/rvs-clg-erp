@@ -7,6 +7,7 @@ import { MdSave, MdRefresh, MdCancel } from 'react-icons/md';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useToast } from '../../hooks/useToast.jsx';
+import * as userService from '../../services/userService.js';
 
 const schema = z.object({
   prefix: z.string().min(1, 'Required'),
@@ -49,6 +50,7 @@ export default function MyProfile() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [photoPreview, setPhotoPreview] = useState(null);
+  const [photoFile, setPhotoFile] = useState(null);
 
   const {
     register,
@@ -74,14 +76,25 @@ export default function MyProfile() {
   }, [user, reset]);
 
   const onSubmit = async (data) => {
-    // Simulate save — in production call PATCH /api/users/:id
-    await new Promise((r) => setTimeout(r, 500));
-    toast.success('Profile updated successfully.');
+    try {
+      await userService.updateUser(user._id, data);
+
+      if (photoFile) {
+        const fd = new FormData();
+        fd.append('photo', photoFile);
+        await userService.uploadPhoto(user._id, fd);
+      }
+
+      toast.success('Profile updated successfully.');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to update profile. Please try again.');
+    }
   };
 
   const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
+      setPhotoFile(file);
       setPhotoPreview(URL.createObjectURL(file));
     }
   };

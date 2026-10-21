@@ -214,11 +214,19 @@ export const toggleUserStatus = asyncHandler(async (req, res) => {
 });
 
 /**
- * POST /api/users/:id/photo
+ * PATCH /api/users/:id/photo
  * Upload / replace profile photo. File is stored on disk via multer diskStorage.
  * Only the relative URL path is stored in the User document (not base64).
+ * Allowed: admin / super_admin (any user), or the user updating their own photo.
  */
 export const uploadProfilePhoto = asyncHandler(async (req, res) => {
+  const isAdminActor = req.user.role === 'admin' || req.user.role === 'super_admin';
+  const isSelf = req.user._id.toString() === req.params.id;
+
+  if (!isAdminActor && !isSelf) {
+    throw ApiError.forbidden('You do not have permission to update this profile photo');
+  }
+
   if (!req.file) {
     throw ApiError.badRequest('No file uploaded');
   }
