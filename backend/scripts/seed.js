@@ -19,6 +19,7 @@ import Student from '../src/models/Student.js';
 import Faculty from '../src/models/Faculty.js';
 import Course from '../src/models/Course.js';
 import ProgramCourse from '../src/models/ProgramCourse.js';
+import Section from '../src/models/Section.js';
 import LessonPlan from '../src/models/LessonPlan.js';
 import Publication from '../src/models/Publication.js';
 
@@ -310,6 +311,14 @@ async function seed() {
       { program: progCSE._id, course: courses[3]._id, semester: 5 },
       { program: progCSE._id, course: courses[4]._id, semester: 3 },
     ]);
+
+    // ─── Sections ─────────────────────────────────────────────────
+    const sections = await Section.insertMany([
+      { name: 'CSE-A', departmentId: deptCSE._id, capacity: 60 },
+      { name: 'CSE-B', departmentId: deptCSE._id, capacity: 60 },
+      { name: 'ECE-A', departmentId: deptECE._id, capacity: 60 },
+    ]);
+    console.log(`[Seed] Created ${sections.length} sections`);
 
     // ─── Students ─────────────────────────────────────────────────
     const studentNames = [

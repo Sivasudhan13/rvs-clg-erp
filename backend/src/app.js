@@ -16,6 +16,13 @@ import userRoutes from './routes/user.routes.js';
 import departmentRoutes from './routes/department.routes.js';
 import academicsRoutes from './routes/academics.routes.js';
 import auditLogRoutes from './routes/auditLog.routes.js';
+import academicYearRoutes from './routes/academicYear.routes.js';
+import regulationRoutes from './routes/regulation.routes.js';
+import programRoutes from './routes/program.routes.js';
+import batchRoutes from './routes/batch.routes.js';
+import courseRoutes from './routes/course.routes.js';
+import programCourseRoutes from './routes/programCourse.routes.js';
+import sectionRoutes from './routes/section.routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -69,6 +76,13 @@ app.use('/api/users', userRoutes);
 app.use('/api/departments', departmentRoutes);
 app.use('/api/academics', academicsRoutes);
 app.use('/api/audit-logs', auditLogRoutes);
+app.use('/api/academic-years', academicYearRoutes);
+app.use('/api/regulations', regulationRoutes);
+app.use('/api/programs', programRoutes);
+app.use('/api/batches', batchRoutes);
+app.use('/api/courses', courseRoutes);
+app.use('/api/program-courses', programCourseRoutes);
+app.use('/api/sections', sectionRoutes);
 
 // 404 handler for unmatched routes
 app.use(notFound);
