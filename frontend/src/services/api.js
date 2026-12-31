@@ -9,9 +9,17 @@ const api = axios.create({
   },
 });
 
-// Request interceptor
+// Request interceptor — attach Bearer token if stored (works across Vercel <-> Render & localhost)
 api.interceptors.request.use(
-  (config) => config,
+  (config) => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('rvs_auth_token');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
+    return config;
+  },
   (error) => Promise.reject(error)
 );
 
@@ -24,9 +32,11 @@ api.interceptors.response.use(
 
     // Redirect to login on 401, unless we're already on the auth endpoints
     if (status === 401 && !requestUrl.includes('/auth/login') && !requestUrl.includes('/auth/me')) {
-      // Use location replace so back button doesn't loop
       if (typeof window !== 'undefined') {
-        window.location.replace('/login');
+        localStorage.removeItem('rvs_auth_token');
+        if (!window.location.pathname.startsWith('/login')) {
+          window.location.replace('/login');
+        }
       }
     }
 

@@ -55,7 +55,7 @@ export const register = asyncHandler(async (req, res) => {
   res.status(201).json({
     success: true,
     message: 'User registered successfully',
-    data: { user },
+    data: { user, token },
   });
 });
 
@@ -103,7 +103,7 @@ export const login = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     message: 'Login successful',
-    data: { user: userObj },
+    data: { user: userObj, token },
   });
 });
 

@@ -38,6 +38,10 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const data = await authService.login(credentials);
+    const token = data?.data?.token || data?.token;
+    if (token) {
+      localStorage.setItem('rvs_auth_token', token);
+    }
     const loggedInUser = data?.data?.user || data?.user || data;
     setUser(loggedInUser);
     return loggedInUser;
@@ -49,6 +53,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Ignore errors on logout; clear state regardless
     } finally {
+      localStorage.removeItem('rvs_auth_token');
       setUser(null);
     }
   }, []);
