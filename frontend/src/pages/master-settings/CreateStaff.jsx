@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -18,15 +18,24 @@ const schema = z
     email: z.string().min(1, 'Email is required').email('Enter a valid email'),
     password: z
       .string()
-      .min(8, 'Password must be at least 8 characters')
-      .regex(
-        /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/,
-        'Password must contain uppercase, number, and special character'
-      ),
+      .min(8, 'Password must be at least 8 characters'),
     confirmPassword: z.string().min(1, 'Please confirm password'),
-    role: z.enum(['admin', 'hod', 'faculty', 'student', 'staff'], {
-      required_error: 'Role is required',
-    }),
+    role: z.enum(
+      [
+        'admin',
+        'hod',
+        'faculty',
+        'student',
+        'staff',
+        'coe_admin',
+        'accounts_admin',
+        'admission_admin',
+        'placement_officer',
+        'librarian',
+        'lab_incharge',
+      ],
+      { required_error: 'Role is required' }
+    ),
     department: z.string().optional(),
     employeeId: z.string().optional(),
     designation: z.string().optional(),
@@ -35,6 +44,10 @@ const schema = z
   .refine((d) => d.password === d.confirmPassword, {
     message: 'Passwords do not match',
     path: ['confirmPassword'],
+  })
+  .refine((d) => !['faculty', 'hod'].includes(d.role) || (d.department && d.department.trim() !== ''), {
+    message: 'Department is required for Faculty and HOD',
+    path: ['department'],
   });
 
 const SectionTitle = ({ children }) => (
@@ -84,9 +97,12 @@ function PasswordField({ label, required, registration, error, placeholder }) {
 
 export default function CreateStaff() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialRole = searchParams.get('role') || 'faculty';
   const { toast } = useToast();
   const [departments, setDepartments] = useState([]);
   const [deptLoading, setDeptLoading] = useState(true);
+  const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
     departmentService
@@ -100,17 +116,30 @@ export default function CreateStaff() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(schema) });
+  } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      role: initialRole,
+      isActive: true,
+    },
+  });
 
   const onSubmit = async (data) => {
+    setSubmitError('');
     try {
       // eslint-disable-next-line no-unused-vars
-      const { confirmPassword, ...payload } = data;
+      const { confirmPassword, ...rawPayload } = data;
+      const payload = { ...rawPayload };
+      ['department', 'employeeId', 'designation', 'prefix'].forEach((k) => {
+        if (!payload[k] || payload[k] === '') delete payload[k];
+      });
       await userService.createUser(payload);
-      toast.success('User created successfully.');
-      navigate('/master-settings/users');
+      toast.success('Faculty / Staff user created successfully.');
+      navigate(payload.role === 'faculty' ? '/academics/faculty-directory' : '/master-settings/users');
     } catch (err) {
-      toast.error(err?.message || 'Failed to create user.');
+      const msg = err?.message || 'Failed to create user.';
+      setSubmitError(msg);
+      toast.error(msg);
     }
   };
 
@@ -131,6 +160,11 @@ export default function CreateStaff() {
       />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {submitError && (
+          <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-2.5">
+            {submitError}
+          </div>
+        )}
         {/* Personal Information */}
         <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm p-5">
           <SectionTitle>Personal Information</SectionTitle>
@@ -180,16 +214,22 @@ export default function CreateStaff() {
             <Field label="Role" required error={errors.role?.message}>
               <select {...register('role')} className={inputCls(!!errors.role)}>
                 <option value="">Select role</option>
-                <option value="admin">Admin</option>
-                <option value="hod">HOD</option>
                 <option value="faculty">Faculty</option>
-                <option value="student">Student</option>
+                <option value="hod">HOD</option>
+                <option value="admin">Admin</option>
+                <option value="coe_admin">COE / Exam Cell Admin</option>
+                <option value="accounts_admin">Accounts Admin</option>
+                <option value="admission_admin">Admission Admin</option>
+                <option value="placement_officer">Placement Officer</option>
+                <option value="librarian">Librarian</option>
+                <option value="lab_incharge">Lab In-Charge</option>
                 <option value="staff">Staff</option>
+                <option value="student">Student</option>
               </select>
             </Field>
 
-            <Field label="Department">
-              <select {...register('department')} className={inputCls(false)} disabled={deptLoading}>
+            <Field label="Department" error={errors.department?.message}>
+              <select {...register('department')} className={inputCls(!!errors.department)} disabled={deptLoading}>
                 <option value="">
                   {deptLoading ? 'Loading…' : 'Select department'}
                 </option>

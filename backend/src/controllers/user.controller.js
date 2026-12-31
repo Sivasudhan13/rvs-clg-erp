@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import Faculty from '../models/Faculty.js';
 import AuditLog from '../models/AuditLog.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
@@ -66,7 +67,22 @@ export const getUserById = asyncHandler(async (req, res) => {
  * Admin creates a new user
  */
 export const createUser = asyncHandler(async (req, res) => {
-  const { email, employeeId } = req.body;
+  const payload = { ...req.body };
+
+  // Clean empty string fields that would trigger Mongoose ObjectId CastError or duplicate key errors
+  ['department', 'employeeId', 'reportingManager', 'designation', 'prefix', 'gender', 'dateOfBirth', 'altMobile'].forEach((k) => {
+    if (payload[k] === '' || payload[k] === null) delete payload[k];
+  });
+
+  // Derive userType from role if not explicitly set
+  if (!req.body.userType) {
+    if (['faculty', 'hod'].includes(payload.role)) payload.userType = 'faculty';
+    else if (payload.role === 'student') payload.userType = 'student';
+    else if (['admin', 'super_admin'].includes(payload.role)) payload.userType = 'admin';
+    else payload.userType = 'staff';
+  }
+
+  const { email, employeeId } = payload;
 
   // Check for duplicate email
   const emailExists = await User.findOne({ email });
@@ -82,7 +98,21 @@ export const createUser = asyncHandler(async (req, res) => {
     }
   }
 
-  const user = await User.create(req.body);
+  const user = await User.create(payload);
+
+  // Auto-create Faculty directory profile when creating faculty or hod with a department
+  if (['faculty', 'hod'].includes(user.role) && user.department) {
+    const facId = user.employeeId || `FAC-${Date.now().toString().slice(-6)}`;
+    const existingFac = await Faculty.findOne({ $or: [{ user: user._id }, { facultyId: facId }] });
+    if (!existingFac) {
+      await Faculty.create({
+        facultyId: facId,
+        user: user._id,
+        department: user.department,
+        designation: user.designation,
+      }).catch(() => {});
+    }
+  }
 
   await AuditLog.create({
     action: 'CREATE_USER',

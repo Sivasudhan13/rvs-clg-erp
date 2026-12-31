@@ -5,6 +5,7 @@
  */
 import Student from '../models/Student.js';
 import Faculty from '../models/Faculty.js';
+import User from '../models/User.js';
 import Course from '../models/Course.js';
 import Batch from '../models/Batch.js';
 import Regulation from '../models/Regulation.js';
@@ -72,8 +73,72 @@ export const getStudentById = asyncHandler(async (req, res) => {
 });
 
 export const createStudent = asyncHandler(async (req, res) => {
-  const student = await Student.create(req.body);
-  res.status(201).json({ success: true, message: 'Student created', data: { student } });
+  const {
+    user: userId,
+    firstName,
+    lastName,
+    email,
+    password,
+    batch,
+    rollNumber,
+    studentId,
+    admissionNumber,
+    admissionDate,
+    guardianName,
+    guardianPhone,
+    address,
+    bloodGroup,
+    status,
+  } = req.body;
+
+  if (!batch) throw ApiError.badRequest('Batch is required');
+  if (!rollNumber) throw ApiError.badRequest('Roll number is required');
+
+  const existingRoll = await Student.findOne({ rollNumber: rollNumber.trim() });
+  if (existingRoll) throw ApiError.conflict('Roll number already exists');
+
+  let linkedUserId = userId;
+  if (!linkedUserId) {
+    if (!firstName || !lastName || !email) {
+      throw ApiError.badRequest('First name, last name, and email are required to create a student account');
+    }
+    const existingEmail = await User.findOne({ email: email.toLowerCase().trim() });
+    if (existingEmail) throw ApiError.conflict('Email already in use');
+
+    const batchDoc = await Batch.findById(batch).populate('program', 'department');
+    const createdUser = await User.create({
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.toLowerCase().trim(),
+      password: password || 'Student@123',
+      role: 'student',
+      userType: 'student',
+      department: batchDoc?.program?.department || undefined,
+      isActive: true,
+    });
+    linkedUserId = createdUser._id;
+  }
+
+  const suffix = Date.now().toString().slice(-6);
+  const student = await Student.create({
+    studentId: (studentId || `STU-${rollNumber.trim() || suffix}`).trim(),
+    user: linkedUserId,
+    batch,
+    rollNumber: rollNumber.trim(),
+    admissionNumber: (admissionNumber || `ADM-${rollNumber.trim() || suffix}`).trim(),
+    admissionDate: admissionDate || new Date(),
+    guardianName: guardianName?.trim() || undefined,
+    guardianPhone: guardianPhone?.trim() || undefined,
+    address: address?.trim() || undefined,
+    bloodGroup: bloodGroup?.trim() || undefined,
+    status: status || 'active',
+  });
+
+  const populated = await Student.findById(student._id)
+    .populate('user', 'firstName lastName email profilePhoto')
+    .populate({ path: 'batch', populate: { path: 'program', select: 'name code' } });
+
+  res.status(201).json({ success: true, message: 'Student created successfully', data: { student: populated } });
 });
 
 export const updateStudent = asyncHandler(async (req, res) => {
@@ -114,8 +179,44 @@ export const getFacultyById = asyncHandler(async (req, res) => {
 });
 
 export const createFaculty = asyncHandler(async (req, res) => {
-  const faculty = await Faculty.create(req.body);
-  res.status(201).json({ success: true, message: 'Faculty created', data: { faculty } });
+  const { user: userId, firstName, lastName, email, password, department, designation, facultyId, specialization, experience } = req.body;
+
+  let linkedUserId = userId;
+  if (!linkedUserId) {
+    if (!firstName || !lastName || !email || !department) {
+      throw ApiError.badRequest('First name, last name, email, and department are required');
+    }
+    const existingEmail = await User.findOne({ email: email.toLowerCase().trim() });
+    if (existingEmail) throw ApiError.conflict('Email already in use');
+
+    const createdUser = await User.create({
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.toLowerCase().trim(),
+      password: password || 'Faculty@123',
+      role: 'faculty',
+      userType: 'faculty',
+      department,
+      employeeId: facultyId?.trim() || undefined,
+      designation: designation?.trim() || undefined,
+      isActive: true,
+    });
+    linkedUserId = createdUser._id;
+  }
+
+  const faculty = await Faculty.create({
+    facultyId: (facultyId || `FAC-${Date.now().toString().slice(-6)}`).trim(),
+    user: linkedUserId,
+    department,
+    specialization: specialization?.trim() || undefined,
+    experience: experience ? Number(experience) : 0,
+  });
+
+  const populated = await Faculty.findById(faculty._id)
+    .populate('user', 'firstName lastName email profilePhoto designation')
+    .populate('department', 'name code');
+
+  res.status(201).json({ success: true, message: 'Faculty created successfully', data: { faculty: populated } });
 });
 
 export const updateFaculty = asyncHandler(async (req, res) => {
