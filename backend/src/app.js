@@ -23,19 +23,37 @@ import batchRoutes from './routes/batch.routes.js';
 import courseRoutes from './routes/course.routes.js';
 import programCourseRoutes from './routes/programCourse.routes.js';
 import sectionRoutes from './routes/section.routes.js';
+import portalResourceRoutes from './routes/portalResource.routes.js';
+import timetableGeneratorRoutes from './routes/timetableGenerator.routes.js';
+import wave1Routes from './routes/wave1.routes.js';
+import adminExtrasRoutes from './routes/adminExtras.routes.js';
+import admissionAccountsRoutes from './routes/admissionAccounts.routes.js';
+import placementRoutes from './routes/placement.routes.js';
+import coeRoutes from './routes/coe.routes.js';
+import phaseARoutes from './routes/phaseA.routes.js';
+import phaseERoutes from './routes/phaseE.routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 
+// Trust reverse proxy (Render / Vercel / Nginx) for rate limiting & secure cookies
+app.set('trust proxy', 1);
+
 // Security headers
 app.use(helmet());
 
-// CORS — allow credentials from frontend
+// CORS — allow credentials from frontend (supports comma-separated origins)
+const allowedOrigins = FRONTEND_URL.split(',').map((u) => u.trim()).filter(Boolean);
 app.use(
   cors({
-    origin: FRONTEND_URL,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
@@ -83,6 +101,15 @@ app.use('/api/batches', batchRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/program-courses', programCourseRoutes);
 app.use('/api/sections', sectionRoutes);
+app.use('/api/portal', portalResourceRoutes);
+app.use('/api/timetable-generator', timetableGeneratorRoutes);
+app.use('/api', wave1Routes);
+app.use('/api', adminExtrasRoutes);
+app.use('/api', admissionAccountsRoutes);
+app.use('/api/placement', placementRoutes);
+app.use('/api/coe', coeRoutes);
+app.use('/api/phase-a', phaseARoutes);
+app.use('/api/phase-e', phaseERoutes);
 
 // 404 handler for unmatched routes
 app.use(notFound);

@@ -1,15 +1,31 @@
 import React from 'react';
-import { MdPerson } from 'react-icons/md';
-import PageHeader from '../../components/layout/PageHeader.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
+import ReportTablePage from '../../components/common/ReportTablePage.jsx';
 
 export default function FacultyReport() {
   return (
-    <div>
-      <PageHeader title="Faculty Report" />
-      <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm">
-        <EmptyState icon={MdPerson} title="Faculty Report" description="Faculty report module is under development." />
-      </div>
-    </div>
+    <ReportTablePage
+      title="Faculty Report"
+      subtitle="Department-wise faculty qualifications, experience, and publications"
+      endpoint="/academics/faculty?limit=200"
+      filename="faculty-report"
+      columns={[
+        { key: 'facultyId', label: 'Faculty ID' },
+        {
+          key: 'name',
+          label: 'Faculty Name',
+          render: (r) => `${r.user?.firstName || ''} ${r.user?.lastName || ''}`,
+          exportValue: (r) => `${r.user?.firstName || ''} ${r.user?.lastName || ''}`,
+        },
+        {
+          key: 'department',
+          label: 'Department',
+          render: (r) => r.department?.name || '—',
+          exportValue: (r) => r.department?.name || '',
+        },
+        { key: 'specialization', label: 'Specialization' },
+        { key: 'experience', label: 'Experience (Yrs)' },
+        { key: 'publications', label: 'Publications' },
+      ]}
+    />
   );
 }

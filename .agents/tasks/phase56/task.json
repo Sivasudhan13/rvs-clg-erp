@@ -1,0 +1,7 @@
+{
+  "task_id": "task-phase56-academic-students-faculty",
+  "task_description": "Phase 5 (Academic Configuration) and Phase 6 (Students & Faculty full implementation) for RVS College ERP. Phase 5: dedicated backend controllers/routes/validators for AcademicYear, Regulation, Program, Batch, Course, ProgramCourse, Section (top-level /api endpoints) + Section model + academic validators + seed. Phase 6: dedicated Student and Faculty controllers/routes with inline user creation, auto ID generation, promotions, publications, faculty dashboard/timetable/attendance/lesson-plan summaries. Frontend: academicService/studentService/facultyService, reusable CRUDTable + FormModal, full working academic/student/faculty pages, real-API FacultyDashboard.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

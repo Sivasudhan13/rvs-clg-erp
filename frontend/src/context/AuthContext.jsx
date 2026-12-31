@@ -15,7 +15,7 @@ export function AuthProvider({ children }) {
       try {
         const data = await authService.getMe();
         if (!cancelled) {
-          setUser(data.user || data);
+          setUser(data?.data?.user || data?.user || null);
         }
       } catch {
         // 401 or network error — no active session
@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const data = await authService.login(credentials);
-    const loggedInUser = data.user || data;
+    const loggedInUser = data?.data?.user || data?.user || data;
     setUser(loggedInUser);
     return loggedInUser;
   }, []);

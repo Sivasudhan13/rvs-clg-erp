@@ -1,0 +1,89 @@
+Module Group,Page / Feature Name,Frontend File,Backend API Endpoint,MongoDB Collection,Data Flow & Impact,Status
+Master Settings,Admin Dashboard,frontend/src/pages/dashboard/AdminDashboard.jsx,/api/reports/summary & /api/users,users / students / faculty,Central overview for Super Admin & Principal,Verified
+Master Settings,Management Dashboard,frontend/src/pages/master-settings/ManagementDashboard.jsx,/api/users & /api/departments,users / departments,Institution-wide governance metrics,Existing Verified
+Master Settings,Create Staff Profile,frontend/src/pages/master-settings/CreateStaff.jsx,/api/users,users / faculty,Creates Staff ID + Password -> Grants Staff Portal access,Existing Verified
+Master Settings,Users List & Edit User,frontend/src/pages/master-settings/UserList.jsx & EditUser.jsx,/api/users,users,Manage all user profiles & active status across portals,Existing Verified
+Master Settings,Users Role & Permission Matrix,frontend/src/pages/master-settings/UserRoles.jsx,/api/role-permissions,rolepermissions,Configures module & action RBAC across 20 roles,Finished & Verified
+Master Settings,Login Credentials,frontend/src/pages/master-settings/LoginCredentials.jsx,/api/users,users,Reset passwords & manage login access,Existing Verified
+Master Settings,User Audits,frontend/src/pages/master-settings/UserAudits.jsx,/api/audit-logs,auditlogs,Tracks LOGIN / LOGOUT / MARKED_ABSENT / REQUEST_CERTIFICATE,Existing Verified
+Master Settings,Section Management,frontend/src/pages/master-settings/SectionManagement.jsx,/api/sections,sections,Defines class sections -> Used by Student & Timetable,Existing Verified
+Master Settings,Institution & ERP Settings,frontend/src/pages/master-settings/InstitutionDetails.jsx & ERPSettings.jsx,/api/departments,departments,College profile & base ERP settings,Existing Verified
+Academics - Masters,Departments,frontend/src/pages/academics/Departments.jsx,/api/departments,departments,Defines departments -> Links Programs / Faculty / Courses,Existing Verified
+Academics - Masters,Programs & Degrees,frontend/src/pages/academics/Programs.jsx,/api/programs,programs,Defines B.E./B.Tech/M.E. programs -> Feeds Batches & Curriculum,Finished & Verified
+Academics - Masters,Regulations,frontend/src/pages/academics/Regulations.jsx,/api/regulations,regulations,Anna University regulation versions (R2021 etc.) -> Links Batches,Finished & Verified
+Academics - Masters,Batches & Academic Terms,frontend/src/pages/academics/Batches.jsx,/api/batches,batches,Batch + Current Semester -> Feeds Students / Timetable / Promotion,Finished & Verified
+Academics - Masters,Courses & Subjects,frontend/src/pages/academics/Courses.jsx,/api/courses,courses,Theory / Lab / Elective subjects -> Feeds ProgramCourses & Notes,Finished & Verified
+Academics - Masters,Program-Courses (Subject Plan),frontend/src/pages/academics/ProgramCourses.jsx,/api/program-courses,programcourses,Maps Subject to Program & Sem -> Feeds Auto Timetable Generator,Finished & Verified
+Academics - Masters,Academic Calendar & Years,frontend/src/pages/academics/AcademicCalendar.jsx,/api/academic-years,academicyears,Active academic year -> Feeds Batches / Attendance / Timetable,Finished & Verified
+Academics - Masters,Hall & Classroom Management,frontend/src/pages/academics/HallManagement.jsx,/api/halls,classrooms,Lecture / Lab / Seminar halls -> Used by Timetable & Exams,Finished & Verified
+Academics - Students,Student List & Profile,frontend/src/pages/academics/StudentList.jsx & StudentProfile.jsx,/api/academics/students,students / users,Student master data -> Feeds Attendance / Marks / Parent Portal,Finished & Verified
+Academics - Students,Student Promotion,frontend/src/pages/academics/StudentPromotion.jsx,/api/students/promote,batches / students,Promotes batch to next semester or marks graduated,Finished & Verified
+Academics - Term,Timetable Generator Portal,frontend/src/pages/academics/Timetable.jsx,/api/timetable-generator/auto-generate,timetables,Auto-generates clash-free schedule -> Visible in Staff & Student Portals,Finished & Verified
+Academics - Term,Faculty Swap,frontend/src/pages/academics/FacultySwap.jsx,/api/academics/timetable/:id,timetables,Assigns substitute faculty to timetable periods,Finished & Verified
+Academics - Term,Lesson Plans,frontend/src/pages/academics/LessonPlans.jsx,/api/academics/lesson-plans,lessonplans,Unit-wise syllabus plan -> Tracked in Lesson Plan Report,Finished & Verified
+Academics - Term,Notes & Faculty Video Links,frontend/src/pages/academics/StudyMaterials.jsx,/api/portal/study-materials,studymaterials,Staff uploads Notes & Video links -> Visible in Student Portal,Finished & Verified
+Academics - Term,Assignments,frontend/src/pages/academics/Assignments.jsx,/api/portal/assignments,assignments,Staff creates assignments -> Students submit links -> Staff grades,Finished & Verified
+Academics - Term,Period-wise Attendance,frontend/src/pages/academics/Attendance.jsx,/api/academics/attendance,attendances / studentabsencelogs,Absent marks auto-create StudentAbsenceLog -> Student files reason -> Parent & Staff view,Finished & Verified
+Academics - Term,Unlock Attendance,frontend/src/pages/academics/UnlockAttendance.jsx,/api/attendance-revisions,attendancerevisions,Approve/reject faculty requests to unlock attendance,Finished & Verified
+Academics - Term,Student Absence & Activity Log,frontend/src/pages/academics/StudentLogs.jsx,/api/absence-logs & /api/my-logs,studentabsencelogs / auditlogs,Student files absence reason & downloads .LOG/.CSV -> Staff & Parent view,Finished & Verified
+Academics - COE,Assessment Components & Schedule,frontend/src/pages/academics/AssessmentComponents.jsx & AssessmentSchedule.jsx,/api/academics/assessments,assessments,Configures IAT-1 / IAT-2 / Model / ESE -> Feeds Marks & Hall Tickets,Finished & Verified
+Academics - COE,Marks Entry (Internal / Practical / Theory / ESE),frontend/src/pages/academics/InternalMarks.jsx & PracticalMarks.jsx & TheoryMarks.jsx & ESEValuation.jsx,/api/academics/marks,markentries,Records student marks -> Feeds Results / Parent Portal / Result Report,Finished & Verified
+Academics - COE,Internal Exam Attendance,frontend/src/pages/academics/InternalExamAttendance.jsx,/api/academics/assessments & /students,assessments / students,Exam hall presence checklist,Finished & Verified
+Academics - COE,Hall Tickets,frontend/src/pages/academics/HallTickets.jsx,/api/academics/students & /assessments,students / assessments,Printable Anna Univ. exam hall ticket for eligible students,Finished & Verified
+Academics - COE,Results & Result Check,frontend/src/pages/academics/Results.jsx & ResultCheck.jsx,/api/academics/marks,markentries,Published student marks & Pass/RA status,Finished & Verified
+Academics - Governance,Internal Notice Board,frontend/src/pages/academics/NoticeBoard.jsx,/api/notices,notices,Role-targeted college circulars -> Visible to Staff / Student / Parent,Finished & Verified
+Academics - Governance,Certificate Management,frontend/src/pages/academics/Certificates.jsx,/api/certificates,certificates,Student requests Bonafide/Study/TC -> Admin issues Cert No -> Parent & Student view,Finished & Verified
+Reports,Reports Dashboard,frontend/src/pages/reports/ReportsDashboard.jsx,/api/reports/summary,All Collections,Live institutional metrics across all modules,Finished & Verified
+Reports,Student Report,frontend/src/pages/reports/StudentReport.jsx,/api/academics/students,students,Searchable student roster with CSV/Excel export & Print,Finished & Verified
+Reports,Faculty Report,frontend/src/pages/reports/FacultyReport.jsx,/api/academics/faculty,faculties,Department-wise faculty qualifications & publications + CSV export,Finished & Verified
+Reports,Attendance Report,frontend/src/pages/reports/AttendanceReport.jsx,/api/academics/attendance,attendances,Session-wise present/absent counts + CSV export,Finished & Verified
+Reports,Course Report,frontend/src/pages/reports/CourseReport.jsx,/api/courses,courses,Department courses & credits + CSV export,Finished & Verified
+Reports,Batch Report,frontend/src/pages/reports/BatchReport.jsx,/api/batches,batches,Batches / Programs / Semesters + CSV export,Finished & Verified
+Reports,Results Report,frontend/src/pages/reports/ResultReport.jsx,/api/academics/marks,markentries,Student mark entries & assessment results + CSV export,Finished & Verified
+Reports,Lesson Plan Report,frontend/src/pages/reports/LessonPlanReport.jsx,/api/academics/lesson-plans,lessonplans,Unit-wise syllabus completion + CSV export,Finished & Verified
+
+STAFF & FACULTY PORTAL,,,,,,
+Staff & Faculty,Faculty Dashboard,frontend/src/pages/dashboard/FacultyDashboard.jsx,/api/academics/faculty & /timetable & /lesson-plans & /portal/*,faculties / timetables / lessonplans / studymaterials,Displays logged-in faculty profile / today's timetable / live counts & charts,Finished & Verified
+Staff & Faculty,My Profile (Self-Service),frontend/src/pages/profile/MyProfile.jsx,/api/auth/profile,users,Staff updates permitted personal & contact fields -> Syncs to Directory,Existing Verified
+Staff & Faculty,Notice Board,frontend/src/pages/academics/NoticeBoard.jsx,/api/notices,notices,HOD publishes dept notices; Faculty views circulars -> Shared with Student & Parent,Finished & Verified
+Staff & Faculty,Absence & Activity Log,frontend/src/pages/academics/StudentLogs.jsx,/api/absence-logs & /api/my-logs,studentabsencelogs / auditlogs,Staff reviews & approves/rejects student absence reasons; downloads own .LOG/.CSV,Finished & Verified
+Staff & Faculty,Student List (Data Feed),frontend/src/pages/academics/StudentList.jsx & StudentProfile.jsx,/api/academics/students,students,Staff views & feeds student academic details for assigned batches,Finished & Verified
+Staff & Faculty,Lesson Plans,frontend/src/pages/academics/LessonPlans.jsx,/api/academics/lesson-plans,lessonplans,Faculty plans unit-wise topics -> Tracked in Lesson Plan Report,Finished & Verified
+Staff & Faculty,Notes & Faculty Video Links,frontend/src/pages/academics/StudyMaterials.jsx,/api/portal/study-materials,studymaterials,Faculty uploads PDF notes & lecture video links -> Visible in Student Portal,Finished & Verified
+Staff & Faculty,Assignments & Grading,frontend/src/pages/academics/Assignments.jsx,/api/portal/assignments,assignments,Faculty creates assignments & grades student submissions -> Visible to Students,Finished & Verified
+Staff & Faculty,Period-wise Attendance,frontend/src/pages/academics/Attendance.jsx,/api/academics/attendance,attendances / studentabsencelogs,Marking Absent auto-creates StudentAbsenceLog -> Flows to Student & Parent Portals,Finished & Verified
+Staff & Faculty,Unlock Attendance Request,frontend/src/pages/academics/UnlockAttendance.jsx,/api/attendance-revisions,attendancerevisions,Faculty submits unlock request -> HOD/Admin approves or rejects,Finished & Verified
+Staff & Faculty,Marks Entry (IAT / Practical / Theory / ESE),frontend/src/pages/academics/InternalMarks.jsx & PracticalMarks.jsx & TheoryMarks.jsx & ESEValuation.jsx,/api/academics/marks,markentries,Faculty enters marks -> Flows to Student Results / Parent Portal / Result Report,Finished & Verified
+Staff & Faculty,Timetable & Academic Calendar,frontend/src/pages/academics/Timetable.jsx & AcademicCalendar.jsx,/api/academics/timetable & /academic-years,timetables / academicyears,Faculty views auto-generated class schedule & term calendar,Finished & Verified
+Staff & Faculty,Staff Reports (Attendance / Results / Faculty / Lesson Plan),frontend/src/pages/reports/AttendanceReport.jsx & ResultReport.jsx & FacultyReport.jsx & LessonPlanReport.jsx,/api/academics/*,attendances / markentries / faculties / lessonplans,Department & course analytics with CSV/Excel export & Print,Finished & Verified
+Staff & Faculty,Question Bank (IAT-1 / IAT-2 / Model / ESE),frontend/src/pages/academics/QuestionBank.jsx,/api/portal/question-bank,questionbanks,Faculty authors CO & Bloom mapped questions & prints papers -> Published questions visible to Students,Finished & Verified
+Attendance Portal,Dedicated Attendance Portal & Hour-Slot Selector,frontend/src/pages/auth/Login.jsx & Attendance.jsx,/api/academics/attendance & /timetable,attendances / studentabsencelogs,Faculty logs directly into Attendance Portal -> Picks scheduled hour -> Marks Present/Absent -> Auto-notifies Student & Parent,Finished & Verified
+
+ADMISSION & ACCOUNTS PORTALS,,,,,,
+Admission Portal,Admission Enquiries & Applications,frontend/src/pages/admissions/AdmissionManagement.jsx,/api/admissions,admissionapplications,Collects Personal / Parent / 12th Marks -> Auto-calculates TNEA Cutoff (/200) -> Document Verification,Finished & Verified
+Admission Portal,Confirm Admission & Enroll Student,frontend/src/pages/admissions/AdmissionManagement.jsx,/api/admissions/:id/confirm,admissionapplications / users / students / studentfeeledgers,1-Click generates Admission No & Roll No -> Creates Student + User -> Auto-initializes Fee Ledger,Finished & Verified
+Accounts Portal,Fee Structure Master,frontend/src/pages/accounts/FeeStructures.jsx,/api/accounts/fee-structures,feestructures,Configures Tuition / Exam / Lab / Transport fees per Dept / Batch / Quota,Finished & Verified
+Accounts Portal,Student Fee Ledger & Manual Collection,frontend/src/pages/accounts/FeeLedger.jsx,/api/accounts/ledgers & /pay & /concession,studentfeeledgers,Applies Scholarships/Concessions -> Records Cash/Cheque/DD/Bank/UPI-Ref -> Prints Official Receipt (No Online Gateway),Finished & Verified
+Student & Parent Portals,My Fees & Ward Fee Ledger (Read-Only),frontend/src/pages/accounts/MyFees.jsx & ParentDashboard.jsx,/api/accounts/ledgers,studentfeeledgers,Students & Parents view ONLY their own / linked ward's Fee Ledger / Receipts / Pending Dues,Finished & Verified
+
+PLACEMENT & TRAINING PORTAL,,,,,,
+Placement Portal,Placement Dashboard & Reminders,frontend/src/pages/placement/PlacementPortal.jsx,/api/placement/summary,placementcompanies / placementdrives / trainingsessions / users,Shows Placed Count / Highest & Avg CTC / Today's Follow-up Reminders / Placement Team & Placed Students,Finished & Verified
+Placement Portal,Company CRM & Call Follow-ups,frontend/src/pages/placement/PlacementPortal.jsx,/api/placement/companies & /follow-up,placementcompanies,Tracks HR contacts / Call & Meeting notes / Company responses / Next Follow-up Reminder Date,Finished & Verified
+Placement Portal,Campus Drives & Student Outcomes,frontend/src/pages/placement/PlacementPortal.jsx,/api/placement/drives & /apply & /applicants,placementdrives,Schedules drives -> Students apply -> Placement Officer tracks Attended / Rounds / Selected & CTC,Finished & Verified
+Placement Portal,Training & Placement Games Attendance,frontend/src/pages/placement/PlacementPortal.jsx,/api/placement/trainings & /attendance,trainingsessions,Schedules Aptitude / Coding / Mock Interview / Placement Games & marks Present/Absent attendance,Finished & Verified
+Academics - Class Roles,Class Advisor / Tutor / Coordinator Assignment,frontend/src/pages/academics/Batches.jsx & Attendance.jsx,/api/batches/:id/class-roles,batches,Admin/HOD assigns Class Advisor / Tutors / Coordinators per Batch -> Displayed in Attendance Portal & Class Monitoring,Finished & Verified
+
+TIMETABLE & COE PORTAL,,,,,,
+COE & Timetable,Clash-Free Hall & Seminar Booking,frontend/src/pages/academics/COEPortal.jsx,/api/coe/hall-bookings,hallbookings / classrooms,Books Seminar Halls / Exam Halls / Events -> Auto-blocks overlapping date & time clashes (409),Finished & Verified
+COE & Timetable,Anna Univ. Grading & Credit Rules,frontend/src/pages/academics/COEPortal.jsx,/api/coe/grading-rules,examgradingrules,Configures Internal/External weightage / Pass % / Attendance 75% / Grade Slabs (O to RA),Finished & Verified
+COE & Timetable,SGPA / CGPA Result Processor & Publish,frontend/src/pages/academics/COEPortal.jsx & Results.jsx,/api/coe/results/process & /publish,semesterresults,Computes Credits / Grade Points / SGPA / Arrears -> Publishes to Student & Parent Portals,Finished & Verified
+
+PHASE A - ACADEMIC DEPTH & GOVERNANCE,,,,,,
+Course Files,Subject Course File & Syllabus Coverage,frontend/src/pages/academics/CourseFiles.jsx,/api/phase-a/course-files,coursefiles,Tracks 7-item Course File completion % -> Faculty submits -> HOD verifies,Finished & Verified
+Governance,Deadline-Based Data Locking,frontend/src/pages/academics/DeadlinesLock.jsx,/api/phase-a/deadlines,academicdeadlines / auditlogs,Admin/COE locks/unlocks Attendance & Marks after deadline with AuditLog,Finished & Verified
+Mentoring,Student Mentoring & Confidential Counselling,frontend/src/pages/academics/MentoringPortal.jsx,/api/phase-a/mentoring,mentoringrecords,Tracks goals/arrears/attendance; confidentialNotes hidden from Student & other staff,Finished & Verified
+Student Activities,Achievements / Internships / Discipline / Class Committee,frontend/src/pages/academics/StudentActivities.jsx,/api/phase-a/activities,studentactivityrecords,Students submit Achievements/Internships -> Staff approves; Staff logs Discipline/Class Committee,Finished & Verified
+
+PHASE E - OBE & ACCREDITATION PORTAL,,,,,,
+OBE Engine,CO-PO-PSO Mapping & Attainment Calculator,frontend/src/pages/academics/AccreditationPortal.jsx,/api/phase-e/obe,outcomemappings / markentries,Calculates Direct Attainment from MarkEntry + Indirect Survey -> Overall Attainment & Corrective Action,Finished & Verified
+Accreditation,NAAC / NBA / NIRF / IQAC Evidence & Live Metrics,frontend/src/pages/academics/AccreditationPortal.jsx,/api/phase-e/accreditation & /live-metrics,accreditationrecords / auditlogs,Aggregates live College Metrics + Evidence Repository -> Principal/IQAC Verify + CSV Export,Finished & Verified

@@ -13,6 +13,9 @@ import AcademicYear from '../models/AcademicYear.js';
 import Timetable from '../models/Timetable.js';
 import LessonPlan from '../models/LessonPlan.js';
 import Attendance from '../models/Attendance.js';
+import StudentAbsenceLog from '../models/StudentAbsenceLog.js';
+import Parent from '../models/Parent.js';
+import AuditLog from '../models/AuditLog.js';
 import Assessment from '../models/Assessment.js';
 import MarkEntry from '../models/MarkEntry.js';
 import ApiError from '../utils/ApiError.js';
@@ -38,6 +41,13 @@ export const getAllStudents = asyncHandler(async (req, res) => {
   };
   if (batch) filter.batch = batch;
   if (status) filter.status = status;
+
+  if (req.user.role === 'student') {
+    filter.user = req.user._id;
+  } else if (req.user.role === 'parent') {
+    const par = await Parent.findOne({ user: req.user._id }).select('students');
+    filter._id = { $in: par?.students || [] };
+  }
 
   const [students, total] = await Promise.all([
     Student.find(filter)
@@ -417,14 +427,55 @@ export const getAttendance = asyncHandler(async (req, res) => {
   res.status(200).json({ success: true, ...paginatedResponse(records, total, page, limit) });
 });
 
+async function syncAbsentLogs(record, markedByUserId) {
+  if (!record || !Array.isArray(record.records)) return;
+  const absentStudents = record.records.filter((r) => r.status === 'absent');
+  for (const item of absentStudents) {
+    await StudentAbsenceLog.findOneAndUpdate(
+      {
+        student: item.student,
+        date: record.date,
+        course: record.course,
+        period: record.period,
+      },
+      {
+        $setOnInsert: {
+          student: item.student,
+          attendance: record._id,
+          course: record.course,
+          batch: record.batch,
+          date: record.date,
+          period: record.period,
+          markedBy: markedByUserId,
+          status: 'pending_reason',
+        },
+      },
+      { upsert: true, new: true }
+    );
+
+    const studentDoc = await Student.findById(item.student).select('user');
+    if (studentDoc?.user) {
+      await AuditLog.create({
+        action: 'MARKED_ABSENT',
+        entity: 'Attendance',
+        entityId: record._id,
+        performedBy: studentDoc.user,
+        newData: { date: record.date, period: record.period, course: record.course },
+      }).catch(() => {});
+    }
+  }
+}
+
 export const createAttendance = asyncHandler(async (req, res) => {
   const record = await Attendance.create(req.body);
+  await syncAbsentLogs(record, req.user?._id);
   res.status(201).json({ success: true, message: 'Attendance recorded', data: { record } });
 });
 
 export const updateAttendance = asyncHandler(async (req, res) => {
   const record = await Attendance.findByIdAndUpdate(req.params.id, { $set: req.body }, { new: true, runValidators: true });
   if (!record) throw ApiError.notFound('Attendance record not found');
+  await syncAbsentLogs(record, req.user?._id);
   res.status(200).json({ success: true, message: 'Attendance updated', data: { record } });
 });
 
@@ -484,6 +535,15 @@ export const getMarkEntries = asyncHandler(async (req, res) => {
   const filter = {};
   if (assessment) filter.assessment = assessment;
   if (student) filter.student = student;
+
+  if (req.user.role === 'student') {
+    const stu = await Student.findOne({ user: req.user._id }).select('_id');
+    if (!stu) return res.status(200).json({ success: true, data: [] });
+    filter.student = stu._id;
+  } else if (req.user.role === 'parent') {
+    const par = await Parent.findOne({ user: req.user._id }).select('students');
+    filter.student = { $in: par?.students || [] };
+  }
 
   const entries = await MarkEntry.find(filter)
     .populate({ path: 'student', populate: { path: 'user', select: 'firstName lastName' } })

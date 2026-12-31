@@ -13,6 +13,8 @@ const ForgotPassword = lazy(() => import('../pages/auth/ForgotPassword.jsx'));
 // Dashboard pages
 const AdminDashboard = lazy(() => import('../pages/dashboard/AdminDashboard.jsx'));
 const FacultyDashboard = lazy(() => import('../pages/dashboard/FacultyDashboard.jsx'));
+const StudentDashboard = lazy(() => import('../pages/dashboard/StudentDashboard.jsx'));
+const ParentDashboard = lazy(() => import('../pages/dashboard/ParentDashboard.jsx'));
 
 // Master Settings pages
 const ManagementDashboard = lazy(() => import('../pages/master-settings/ManagementDashboard.jsx'));
@@ -54,6 +56,23 @@ const Results = lazy(() => import('../pages/academics/Results.jsx'));
 const ResultCheck = lazy(() => import('../pages/academics/ResultCheck.jsx'));
 const ESEValuation = lazy(() => import('../pages/academics/ESEValuation.jsx'));
 const InternalExamAttendance = lazy(() => import('../pages/academics/InternalExamAttendance.jsx'));
+const StudyMaterials = lazy(() => import('../pages/academics/StudyMaterials.jsx'));
+const Assignments = lazy(() => import('../pages/academics/Assignments.jsx'));
+const NoticeBoard = lazy(() => import('../pages/academics/NoticeBoard.jsx'));
+const Certificates = lazy(() => import('../pages/academics/Certificates.jsx'));
+const StudentLogs = lazy(() => import('../pages/academics/StudentLogs.jsx'));
+const QuestionBank = lazy(() => import('../pages/academics/QuestionBank.jsx'));
+const AdmissionManagement = lazy(() => import('../pages/admissions/AdmissionManagement.jsx'));
+const FeeStructures = lazy(() => import('../pages/accounts/FeeStructures.jsx'));
+const FeeLedger = lazy(() => import('../pages/accounts/FeeLedger.jsx'));
+const MyFees = lazy(() => import('../pages/accounts/MyFees.jsx'));
+const PlacementPortal = lazy(() => import('../pages/placement/PlacementPortal.jsx'));
+const COEPortal = lazy(() => import('../pages/academics/COEPortal.jsx'));
+const CourseFiles = lazy(() => import('../pages/academics/CourseFiles.jsx'));
+const DeadlinesLock = lazy(() => import('../pages/academics/DeadlinesLock.jsx'));
+const MentoringPortal = lazy(() => import('../pages/academics/MentoringPortal.jsx'));
+const StudentActivities = lazy(() => import('../pages/academics/StudentActivities.jsx'));
+const AccreditationPortal = lazy(() => import('../pages/academics/AccreditationPortal.jsx'));
 
 // Reports pages
 const ReportsDashboard = lazy(() => import('../pages/reports/ReportsDashboard.jsx'));
@@ -87,9 +106,15 @@ function SuspenseWrapper({ children }) {
   );
 }
 
-// Role-based dashboard: faculty/hod see FacultyDashboard, everyone else sees AdminDashboard
+// Role-based dashboard: student -> StudentDashboard, parent -> ParentDashboard, faculty/hod -> FacultyDashboard, else AdminDashboard
 function RoleDashboard() {
   const { user } = useAuth();
+  if (user?.role === 'student') return <StudentDashboard />;
+  if (user?.role === 'parent') return <ParentDashboard />;
+  if (user?.role === 'admission_admin') return <AdmissionManagement />;
+  if (user?.role === 'accounts_admin') return <FeeLedger />;
+  if (user?.role === 'placement_officer' || user?.role === 'training_officer') return <PlacementPortal />;
+  if (user?.role === 'coe_admin') return <COEPortal />;
   if (user?.role === 'faculty' || user?.role === 'hod') return <FacultyDashboard />;
   return <AdminDashboard />;
 }
@@ -170,6 +195,37 @@ export default function AppRoutes() {
               <Route path="/academics/branches" element={<Departments />} />
               <Route path="/academics/degrees" element={<Programs />} />
               <Route path="/academics/academic-terms" element={<Batches />} />
+            </Route>
+
+            {/* Shared Academic Portal Routes — all authenticated users including students */}
+            <Route path="/academics/study-materials" element={<StudyMaterials />} />
+            <Route path="/academics/assignments" element={<Assignments />} />
+            <Route path="/academics/timetable" element={<Timetable />} />
+            <Route path="/academics/hall-tickets" element={<HallTickets />} />
+            <Route path="/academics/results" element={<Results />} />
+            <Route path="/academics/result-check" element={<ResultCheck />} />
+            <Route path="/notices" element={<NoticeBoard />} />
+            <Route path="/certificates" element={<Certificates />} />
+            <Route path="/student-logs" element={<StudentLogs />} />
+            <Route path="/academics/question-bank" element={<QuestionBank />} />
+            <Route path="/my-fees" element={<MyFees />} />
+            <Route path="/placement" element={<PlacementPortal />} />
+            <Route path="/coe" element={<COEPortal />} />
+            <Route path="/academics/course-files" element={<CourseFiles />} />
+            <Route path="/academics/deadlines" element={<DeadlinesLock />} />
+            <Route path="/academics/mentoring" element={<MentoringPortal />} />
+            <Route path="/academics/activities" element={<StudentActivities />} />
+            <Route path="/accreditation" element={<AccreditationPortal />} />
+
+            {/* Admissions */}
+            <Route element={<ProtectedRoute requiredRoles={['super_admin', 'admin', 'principal', 'management', 'admission_admin']} />}>
+              <Route path="/admissions" element={<AdmissionManagement />} />
+            </Route>
+
+            {/* Accounts & Fees */}
+            <Route element={<ProtectedRoute requiredRoles={['super_admin', 'admin', 'principal', 'management', 'accounts_admin']} />}>
+              <Route path="/accounts/fee-structures" element={<FeeStructures />} />
+              <Route path="/accounts/fee-ledger" element={<FeeLedger />} />
             </Route>
 
             {/* Profile — all authenticated users */}

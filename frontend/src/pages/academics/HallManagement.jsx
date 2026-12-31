@@ -1,19 +1,33 @@
 import React from 'react';
-import { MdMeetingRoom } from 'react-icons/md';
-import PageHeader from '../../components/layout/PageHeader.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
+import CrudResourcePage from '../../components/common/CrudResourcePage.jsx';
 
 export default function HallManagement() {
   return (
-    <div>
-      <PageHeader title="Hall Management" />
-      <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm">
-        <EmptyState
-          icon={MdMeetingRoom}
-          title="Hall Management"
-          description="Hall management module is under development."
-        />
-      </div>
-    </div>
+    <CrudResourcePage
+      title="Hall & Classroom Management"
+      subtitle="Manage lecture halls, laboratories, and examination halls"
+      endpoint="/halls"
+      dataKey="halls"
+      columns={[
+        { key: 'name', label: 'Hall / Room Name' },
+        { key: 'building', label: 'Building / Block' },
+        { key: 'floor', label: 'Floor' },
+        { key: 'capacity', label: 'Capacity' },
+        { key: 'type', label: 'Type', render: (r) => <span className="capitalize">{r.type}</span> },
+      ]}
+      fields={[
+        { name: 'name', label: 'Hall Name', required: true, placeholder: 'LH-101' },
+        { name: 'building', label: 'Building', placeholder: 'Main Block' },
+        { name: 'floor', label: 'Floor', placeholder: '1st Floor' },
+        { name: 'capacity', label: 'Seating Capacity', type: 'number', required: true, placeholder: '60' },
+        {
+          name: 'type',
+          label: 'Room Type',
+          type: 'select',
+          required: true,
+          options: ['classroom', 'lab', 'seminar_hall'],
+        },
+      ]}
+    />
   );
 }

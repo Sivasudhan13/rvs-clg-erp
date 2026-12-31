@@ -1,15 +1,31 @@
 import React from 'react';
-import { MdGroup } from 'react-icons/md';
-import PageHeader from '../../components/layout/PageHeader.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
+import ReportTablePage from '../../components/common/ReportTablePage.jsx';
 
 export default function BatchReport() {
   return (
-    <div>
-      <PageHeader title="Batch Report" />
-      <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm">
-        <EmptyState icon={MdGroup} title="Batch Report" description="Batch report module is under development." />
-      </div>
-    </div>
+    <ReportTablePage
+      title="Batch Report"
+      subtitle="Active batches, degree programs, and current semesters"
+      endpoint="/batches?limit=200"
+      filename="batch-report"
+      columns={[
+        { key: 'name', label: 'Batch Name' },
+        {
+          key: 'program',
+          label: 'Program',
+          render: (r) => r.program?.name || '—',
+          exportValue: (r) => r.program?.name || '',
+        },
+        {
+          key: 'academicYear',
+          label: 'Academic Year',
+          render: (r) => r.academicYear?.name || '—',
+          exportValue: (r) => r.academicYear?.name || '',
+        },
+        { key: 'startYear', label: 'Start Year' },
+        { key: 'endYear', label: 'End Year' },
+        { key: 'currentSemester', label: 'Semester' },
+      ]}
+    />
   );
 }

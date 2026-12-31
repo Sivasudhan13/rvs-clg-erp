@@ -121,7 +121,7 @@ router.post('/lesson-plans', authorize('super_admin', 'admin', 'hod', 'faculty')
 router.patch('/lesson-plans/:id', authorize('super_admin', 'admin', 'hod', 'faculty'), updateLessonPlan);
 
 // ─── Attendance ───────────────────────────────────────────────────────────────
-router.get('/attendance', getAttendance);
+router.get('/attendance', authorize('super_admin', 'admin', 'principal', 'hod', 'faculty'), getAttendance);
 router.post('/attendance', authorize('super_admin', 'admin', 'hod', 'faculty'), createAttendance);
 router.patch('/attendance/:id', authorize('super_admin', 'admin', 'hod', 'faculty'), updateAttendance);
 

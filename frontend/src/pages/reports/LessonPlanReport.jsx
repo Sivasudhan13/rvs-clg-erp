@@ -1,15 +1,32 @@
 import React from 'react';
-import { MdAssignment } from 'react-icons/md';
-import PageHeader from '../../components/layout/PageHeader.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
+import ReportTablePage from '../../components/common/ReportTablePage.jsx';
 
 export default function LessonPlanReport() {
   return (
-    <div>
-      <PageHeader title="Lesson Plan Report" />
-      <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm">
-        <EmptyState icon={MdAssignment} title="Lesson Plan Report" description="Lesson plan report module is under development." />
-      </div>
-    </div>
+    <ReportTablePage
+      title="Lesson Plan Report"
+      subtitle="Syllabus coverage and unit-wise lesson plan completion hours"
+      endpoint="/academics/lesson-plans?limit=200"
+      filename="lesson-plan-report"
+      columns={[
+        {
+          key: 'course',
+          label: 'Course',
+          render: (r) => (r.course ? `${r.course.code} - ${r.course.name}` : '—'),
+          exportValue: (r) => (r.course ? `${r.course.code} - ${r.course.name}` : ''),
+        },
+        {
+          key: 'batch',
+          label: 'Batch',
+          render: (r) => r.batch?.name || '—',
+          exportValue: (r) => r.batch?.name || '',
+        },
+        { key: 'semester', label: 'Sem' },
+        { key: 'unitNumber', label: 'Unit #' },
+        { key: 'unitTitle', label: 'Unit Title' },
+        { key: 'completedHours', label: 'Completed Hrs' },
+        { key: 'totalHours', label: 'Total Hrs' },
+      ]}
+    />
   );
 }

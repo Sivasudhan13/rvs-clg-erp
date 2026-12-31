@@ -32,6 +32,9 @@ export const getBatches = asyncHandler(async (req, res) => {
     Batch.find(filter)
       .populate({ path: 'program', populate: { path: 'department', select: 'name code' } })
       .populate('academicYear', 'name')
+      .populate({ path: 'classAdvisor', populate: { path: 'user', select: 'firstName lastName email' } })
+      .populate({ path: 'tutors', populate: { path: 'user', select: 'firstName lastName email' } })
+      .populate({ path: 'coordinators.faculty', populate: { path: 'user', select: 'firstName lastName email' } })
       .skip(skip)
       .limit(limit)
       .sort({ startYear: -1 }),

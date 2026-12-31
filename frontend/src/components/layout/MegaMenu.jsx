@@ -49,7 +49,12 @@ import {
   MdPeopleAlt,
   MdLibraryBooks,
   MdAdminPanelSettings,
+  MdAnnouncement,
+  MdOndemandVideo,
+  MdVerified,
 } from 'react-icons/md';
+import { useAuth } from '../../hooks/useAuth.js';
+import { canAccessPath } from '../../config/permissions.js';
 
 const iconMap = {
   MdDashboard,
@@ -100,6 +105,9 @@ const iconMap = {
   MdPeopleAlt,
   MdLibraryBooks,
   MdAdminPanelSettings,
+  MdAnnouncement,
+  MdOndemandVideo,
+  MdVerified,
 };
 
 const getIcon = (name) => iconMap[name] || MdDashboard;
@@ -114,6 +122,7 @@ const getIcon = (name) => iconMap[name] || MdDashboard;
  */
 export default function MegaMenu({ items = [], onClose, onNavigate }) {
   const { pathname } = useLocation();
+  const { user } = useAuth();
 
   // Close on Escape
   useEffect(() => {
@@ -146,7 +155,13 @@ export default function MegaMenu({ items = [], onClose, onNavigate }) {
         aria-label="Navigation menu"
       >
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 p-6">
-          {items.map((group) => (
+          {items
+            .map((group) => ({
+              ...group,
+              items: group.items.filter((item) => canAccessPath(user?.role, item.path)),
+            }))
+            .filter((group) => group.items.length > 0)
+            .map((group) => (
             <div key={group.category}>
               {/* Category heading */}
               <h3 className="text-xs font-semibold text-[#64748B] uppercase tracking-wider mb-3">

@@ -10,6 +10,14 @@ const batchSchema = new Schema(
     startYear: { type: Number, required: true },
     endYear: { type: Number, required: true },
     currentSemester: { type: Number, default: 1 },
+    classAdvisor: { type: Schema.Types.ObjectId, ref: 'Faculty' },
+    tutors: [{ type: Schema.Types.ObjectId, ref: 'Faculty' }],
+    coordinators: [
+      {
+        faculty: { type: Schema.Types.ObjectId, ref: 'Faculty' },
+        roleTitle: { type: String, trim: true, default: 'Class Coordinator' },
+      },
+    ],
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }

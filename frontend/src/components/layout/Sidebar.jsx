@@ -49,10 +49,14 @@ import {
   MdPeopleAlt,
   MdLibraryBooks,
   MdAdminPanelSettings,
+  MdAnnouncement,
   MdChevronRight,
   MdClose,
+  MdOndemandVideo,
+  MdVerified,
 } from 'react-icons/md';
 import { navConfig } from '../../config/navigation.js';
+import { hasPermission } from '../../config/permissions.js';
 
 const iconMap = {
   MdDashboard,
@@ -103,6 +107,9 @@ const iconMap = {
   MdPeopleAlt,
   MdLibraryBooks,
   MdAdminPanelSettings,
+  MdAnnouncement,
+  MdOndemandVideo,
+  MdVerified,
 };
 
 const getIcon = (name) => iconMap[name] || MdDashboard;
@@ -193,7 +200,9 @@ export default function Sidebar({
         {/* Navigation items */}
         <nav className="flex-1 py-3 overflow-y-auto overflow-x-hidden">
           <ul className="space-y-0.5 px-2">
-            {navConfig.map((item) => {
+            {navConfig
+              .filter((item) => hasPermission(user?.role, item.permission))
+              .map((item) => {
               const IconComp = getIcon(item.icon);
               const active = isActiveItem(item);
 

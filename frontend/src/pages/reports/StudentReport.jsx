@@ -1,15 +1,36 @@
 import React from 'react';
-import { MdPeople } from 'react-icons/md';
-import PageHeader from '../../components/layout/PageHeader.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
+import ReportTablePage from '../../components/common/ReportTablePage.jsx';
 
 export default function StudentReport() {
   return (
-    <div>
-      <PageHeader title="Student Report" />
-      <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm">
-        <EmptyState icon={MdPeople} title="Student Report" description="Student report module is under development." />
-      </div>
-    </div>
+    <ReportTablePage
+      title="Student Report"
+      subtitle="Complete student strength, batch allocation, and enrollment status"
+      endpoint="/academics/students?limit=200"
+      filename="student-report"
+      columns={[
+        { key: 'studentId', label: 'Student ID' },
+        { key: 'rollNumber', label: 'Roll No' },
+        {
+          key: 'name',
+          label: 'Student Name',
+          render: (r) => `${r.user?.firstName || ''} ${r.user?.lastName || ''}`,
+          exportValue: (r) => `${r.user?.firstName || ''} ${r.user?.lastName || ''}`,
+        },
+        {
+          key: 'email',
+          label: 'Email',
+          render: (r) => r.user?.email || '—',
+          exportValue: (r) => r.user?.email || '',
+        },
+        {
+          key: 'batch',
+          label: 'Batch',
+          render: (r) => r.batch?.name || '—',
+          exportValue: (r) => r.batch?.name || '',
+        },
+        { key: 'status', label: 'Status' },
+      ]}
+    />
   );
 }

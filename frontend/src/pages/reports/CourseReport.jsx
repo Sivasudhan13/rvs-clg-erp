@@ -1,15 +1,25 @@
 import React from 'react';
-import { MdBook } from 'react-icons/md';
-import PageHeader from '../../components/layout/PageHeader.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
+import ReportTablePage from '../../components/common/ReportTablePage.jsx';
 
 export default function CourseReport() {
   return (
-    <div>
-      <PageHeader title="Course Report" />
-      <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm">
-        <EmptyState icon={MdBook} title="Course Report" description="Course report module is under development." />
-      </div>
-    </div>
+    <ReportTablePage
+      title="Course Report"
+      subtitle="All theory, laboratory, and elective courses by department and credits"
+      endpoint="/courses?limit=200"
+      filename="course-report"
+      columns={[
+        { key: 'code', label: 'Course Code' },
+        { key: 'name', label: 'Course Name' },
+        {
+          key: 'department',
+          label: 'Department',
+          render: (r) => r.department?.name || '—',
+          exportValue: (r) => r.department?.name || '',
+        },
+        { key: 'credits', label: 'Credits' },
+        { key: 'type', label: 'Type' },
+      ]}
+    />
   );
 }

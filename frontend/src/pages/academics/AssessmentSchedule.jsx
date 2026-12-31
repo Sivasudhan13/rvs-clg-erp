@@ -1,15 +1,28 @@
 import React from 'react';
-import { MdEventNote } from 'react-icons/md';
-import PageHeader from '../../components/layout/PageHeader.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
+import CrudResourcePage from '../../components/common/CrudResourcePage.jsx';
 
 export default function AssessmentSchedule() {
   return (
-    <div>
-      <PageHeader title="Internal Assessment Schedule" />
-      <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm">
-        <EmptyState icon={MdEventNote} title="Assessment Schedule" description="Internal assessment schedule module is under development." />
-      </div>
-    </div>
+    <CrudResourcePage
+      title="Assessment & Examination Schedule"
+      subtitle="View and schedule internal tests, model exams, and university assessments"
+      endpoint="/academics/assessments"
+      dataKey="assessments"
+      canCreate={false}
+      columns={[
+        {
+          key: 'date',
+          label: 'Exam Date',
+          render: (r) => (r.date ? new Date(r.date).toLocaleDateString() : '—'),
+        },
+        { key: 'name', label: 'Assessment' },
+        { key: 'type', label: 'Type', render: (r) => <span className="uppercase">{r.type}</span> },
+        { key: 'course', label: 'Subject', render: (r) => (r.course ? `${r.course.code} - ${r.course.name}` : '—') },
+        { key: 'batch', label: 'Batch', render: (r) => r.batch?.name || '—' },
+        { key: 'semester', label: 'Sem' },
+        { key: 'maxMarks', label: 'Max Marks' },
+      ]}
+      fields={[]}
+    />
   );
 }

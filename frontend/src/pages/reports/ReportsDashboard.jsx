@@ -1,28 +1,54 @@
-import React from 'react';
-import { MdPeople, MdPerson, MdFactCheck, MdBook } from 'react-icons/md';
-import PageHeader from '../../components/layout/PageHeader.jsx';
-import StatCard from '../../components/dashboard/StatCard.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
-import { MdDownload } from 'react-icons/md';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { MdBarChart, MdArrowForward } from 'react-icons/md';
+import api from '../../services/api.js';
 
 export default function ReportsDashboard() {
-  return (
-    <div>
-      <PageHeader title="Reports" subtitle="Download and view ERP reports" />
+  const [summary, setSummary] = useState(null);
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard icon={<MdPeople className="text-[#168447] text-xl" />} title="Student Reports" value="0" />
-        <StatCard icon={<MdPerson className="text-[#168447] text-xl" />} title="Faculty Reports" value="0" />
-        <StatCard icon={<MdFactCheck className="text-[#168447] text-xl" />} title="Attendance Reports" value="0" />
-        <StatCard icon={<MdBook className="text-[#168447] text-xl" />} title="Course Reports" value="0" />
+  useEffect(() => {
+    api
+      .get('/reports/summary')
+      .then((res) => setSummary(res?.data?.data || null))
+      .catch(() => {});
+  }, []);
+
+  const cards = [
+    { label: 'Student Report', count: summary?.students ?? '—', to: '/reports/students' },
+    { label: 'Faculty Report', count: summary?.faculty ?? '—', to: '/reports/faculty' },
+    { label: 'Attendance Report', count: summary?.attendanceSessions ?? '—', to: '/reports/attendance' },
+    { label: 'Course Report', count: summary?.courses ?? '—', to: '/reports/courses' },
+    { label: 'Batch Report', count: summary?.batches ?? '—', to: '/reports/batches' },
+    { label: 'Results Report', count: summary?.markEntries ?? '—', to: '/reports/results' },
+    { label: 'Lesson Plan Report', count: summary?.lessonPlans ?? '—', to: '/reports/lesson-plans' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-bold text-[#1E293B] flex items-center gap-2">
+          <MdBarChart className="text-[#168447]" />
+          <span>Reports & Analytics Dashboard</span>
+        </h1>
+        <p className="text-xs text-[#64748B] mt-0.5">
+          Live institutional metrics with CSV/Excel export and print support
+        </p>
       </div>
 
-      <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-sm">
-        <EmptyState
-          icon={MdDownload}
-          title="Reports"
-          description="Select a report category from the navigation to download or view reports."
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {cards.map((c) => (
+          <Link
+            key={c.label}
+            to={c.to}
+            className="bg-white border border-[#E2E8F0] rounded-xl p-5 hover:border-[#168447] hover:shadow-sm transition-all group"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[#64748B]">{c.label}</span>
+              <MdArrowForward className="text-[#94A3B8] group-hover:text-[#168447]" />
+            </div>
+            <div className="text-2xl font-bold text-[#1E293B] mt-3">{c.count}</div>
+          </Link>
+        ))}
       </div>
     </div>
   );
