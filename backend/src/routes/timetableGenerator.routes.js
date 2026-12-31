@@ -9,7 +9,7 @@ router.use(authenticate);
 
 router.post(
   '/auto-generate',
-  authorize('super_admin', 'admin', 'hod'),
+  authorize('super_admin', 'admin', 'hod', 'coe_admin'),
   autoGenerateTimetable
 );
 

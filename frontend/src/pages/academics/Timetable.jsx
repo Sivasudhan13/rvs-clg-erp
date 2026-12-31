@@ -8,7 +8,7 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 export default function Timetable() {
   const { user } = useAuth();
-  const canGenerate = ['super_admin', 'admin', 'hod'].includes(user?.role);
+  const canGenerate = ['super_admin', 'admin', 'hod', 'coe_admin'].includes(user?.role);
 
   const [batches, setBatches] = useState([]);
   const [selectedBatch, setSelectedBatch] = useState('');

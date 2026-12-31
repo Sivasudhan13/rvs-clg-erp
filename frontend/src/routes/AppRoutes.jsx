@@ -154,8 +154,8 @@ export default function AppRoutes() {
               <Route path="/master-settings/batch-reports" element={<ManagementDashboard />} />
             </Route>
 
-            {/* Academics — super_admin, admin, hod, faculty */}
-            <Route element={<ProtectedRoute requiredRoles={['super_admin', 'admin', 'hod', 'faculty']} />}>
+            {/* Academics — super_admin, admin, principal, hod, faculty, coe_admin */}
+            <Route element={<ProtectedRoute requiredRoles={['super_admin', 'admin', 'principal', 'hod', 'faculty', 'coe_admin']} />}>
               <Route path="/academics/students" element={<StudentList />} />
               <Route path="/academics/students/:id" element={<StudentProfile />} />
               <Route path="/academics/student-promote" element={<StudentPromotion />} />
@@ -232,8 +232,8 @@ export default function AppRoutes() {
             <Route path="/profile" element={<MyProfile />} />
             <Route path="/change-password" element={<ChangePassword />} />
 
-            {/* Reports — super_admin, admin, hod, faculty */}
-            <Route element={<ProtectedRoute requiredRoles={['super_admin', 'admin', 'hod', 'faculty']} />}>
+            {/* Reports — super_admin, admin, principal, hod, faculty, coe_admin, accounts_admin, admission_admin, placement_officer */}
+            <Route element={<ProtectedRoute requiredRoles={['super_admin', 'admin', 'principal', 'management', 'hod', 'faculty', 'coe_admin', 'accounts_admin', 'admission_admin', 'placement_officer']} />}>
               <Route path="/reports" element={<ReportsDashboard />} />
               <Route path="/reports/students" element={<StudentReport />} />
               <Route path="/reports/faculty" element={<FacultyReport />} />

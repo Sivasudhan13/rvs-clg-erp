@@ -110,8 +110,8 @@ router.patch('/academic-years/:id', authorize('super_admin', 'admin'), updateAca
 
 // ─── Timetable ───────────────────────────────────────────────────────────────
 router.get('/timetable', getTimetable);
-router.post('/timetable', authorize('super_admin', 'admin', 'hod'), createTimetableEntry);
-router.patch('/timetable/:id', authorize('super_admin', 'admin', 'hod'), updateTimetableEntry);
+router.post('/timetable', authorize('super_admin', 'admin', 'hod', 'coe_admin'), createTimetableEntry);
+router.patch('/timetable/:id', authorize('super_admin', 'admin', 'hod', 'coe_admin'), updateTimetableEntry);
 router.delete('/timetable/:id', authorize('super_admin', 'admin'), deleteTimetableEntry);
 
 // ─── Lesson Plans ─────────────────────────────────────────────────────────────
@@ -128,11 +128,11 @@ router.patch('/attendance/:id', authorize('super_admin', 'admin', 'hod', 'facult
 // ─── Assessments ─────────────────────────────────────────────────────────────
 router.get('/assessments', getAssessments);
 router.get('/assessments/:id', getAssessmentById);
-router.post('/assessments', authorize('super_admin', 'admin', 'hod', 'faculty'), createAssessment);
-router.patch('/assessments/:id', authorize('super_admin', 'admin', 'hod', 'faculty'), updateAssessment);
+router.post('/assessments', authorize('super_admin', 'admin', 'hod', 'faculty', 'coe_admin'), createAssessment);
+router.patch('/assessments/:id', authorize('super_admin', 'admin', 'hod', 'faculty', 'coe_admin'), updateAssessment);
 
 // ─── Mark Entries ─────────────────────────────────────────────────────────────
 router.get('/marks', getMarkEntries);
-router.post('/marks', authorize('super_admin', 'admin', 'hod', 'faculty'), upsertMarkEntry);
+router.post('/marks', authorize('super_admin', 'admin', 'hod', 'faculty', 'coe_admin'), upsertMarkEntry);
 
 export default router;
