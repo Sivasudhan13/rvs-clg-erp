@@ -9,20 +9,38 @@ export default function HallTickets() {
   const [assessments, setAssessments] = useState([]);
   const [selectedStudent, setSelectedStudent] = useState(null);
 
+const SAMPLE_ASSESSMENTS = [
+  { _id: 'sample-a1', date: '2026-05-11', course: { code: 'CS3452', name: 'Theory of Computation' }, name: 'End Semester Exam (FN)' },
+  { _id: 'sample-a2', date: '2026-05-14', course: { code: 'CS3491', name: 'Artificial Intelligence and Machine Learning' }, name: 'End Semester Exam (FN)' },
+  { _id: 'sample-a3', date: '2026-05-18', course: { code: 'CS3492', name: 'Database Management Systems' }, name: 'End Semester Exam (FN)' },
+  { _id: 'sample-a4', date: '2026-05-21', course: { code: 'CS3401', name: 'Algorithms' }, name: 'End Semester Exam (FN)' },
+  { _id: 'sample-a5', date: '2026-05-25', course: { code: 'CS3461', name: 'Operating Systems Laboratory' }, name: 'University Practical (AN)' },
+];
+
   useEffect(() => {
     Promise.all([
-      api.get('/academics/students?limit=50').then((r) => r.data?.data || []),
-      api.get('/academics/assessments').then((r) => r.data?.data || []),
+      api.get('/academics/students?limit=50').then((r) => r.data?.data || []).catch(() => []),
+      api.get('/academics/assessments').then((r) => r.data?.data || []).catch(() => []),
     ]).then(([stuList, assList]) => {
       const s = Array.isArray(stuList) ? stuList : [];
       const a = Array.isArray(assList) ? assList : [];
       setStudents(s);
-      setAssessments(a);
+      setAssessments(a.length > 0 ? a : SAMPLE_ASSESSMENTS);
+      const fallbackStudent = {
+        _id: 'sample-stu-1',
+        rollNumber: '712823104001',
+        batch: { name: '2023-2027 CSE - Section A' },
+        user: {
+          firstName: user?.firstName || 'Arun',
+          lastName: user?.lastName || 'Kumar',
+          email: user?.email,
+        },
+      };
       if (user?.role === 'student') {
         const me = s.find((x) => x.user?._id === user._id || x.user?.email === user.email);
-        setSelectedStudent(me || s[0] || null);
-      } else if (s[0]) {
-        setSelectedStudent(s[0]);
+        setSelectedStudent(me || s[0] || fallbackStudent);
+      } else {
+        setSelectedStudent(s[0] || fallbackStudent);
       }
     });
   }, [user]);

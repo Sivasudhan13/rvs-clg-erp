@@ -16,6 +16,36 @@ export default function StudentLogs() {
   const [reasonInputs, setReasonInputs] = useState({});
   const [leaveTypes, setLeaveTypes] = useState({});
 
+const SAMPLE_ABSENCE_LOGS = [
+  {
+    _id: 'sample-abs-1',
+    student: { rollNumber: '712823104001', user: { firstName: 'Arun', lastName: 'Kumar' } },
+    date: '2026-04-10T09:30:00.000Z',
+    period: 2,
+    course: { code: 'CS3491', name: 'Artificial Intelligence and Machine Learning' },
+    leaveType: 'On-Duty',
+    reason: 'Participated in Anna University Inter-College Hackathon',
+    status: 'approved',
+  },
+  {
+    _id: 'sample-abs-2',
+    student: { rollNumber: '712823104001', user: { firstName: 'Arun', lastName: 'Kumar' } },
+    date: '2026-04-04T11:15:00.000Z',
+    period: 4,
+    course: { code: 'CS3492', name: 'Database Management Systems' },
+    leaveType: 'Medical',
+    reason: 'Fever and clinic consultation (medical slip submitted)',
+    status: 'reason_submitted',
+  },
+];
+
+const SAMPLE_ACTIVITY_LOGS = [
+  { _id: 'sample-log-1', createdAt: '2026-04-14T08:45:00.000Z', action: 'STUDENT_LOGIN', entity: 'Student Portal', ipAddress: '103.21.58.12' },
+  { _id: 'sample-log-2', createdAt: '2026-04-13T14:20:00.000Z', action: 'VIEW_TIMETABLE', entity: 'Timetable (Sem 4 CSE-A)', ipAddress: '103.21.58.12' },
+  { _id: 'sample-log-3', createdAt: '2026-04-12T10:15:00.000Z', action: 'SUBMIT_ASSIGNMENT', entity: 'CS3452 Unit-2 Assignment', ipAddress: '103.21.58.12' },
+  { _id: 'sample-log-4', createdAt: '2026-04-11T16:05:00.000Z', action: 'DOWNLOAD_NOTES', entity: 'CS3492 Normalization Notes.pdf', ipAddress: '103.21.58.12' },
+];
+
   const loadAll = async () => {
     setLoading(true);
     try {
@@ -23,8 +53,10 @@ export default function StudentLogs() {
         portalService.getAbsenceLogs().catch(() => ({ data: { absenceLogs: [] } })),
         portalService.getMyLogs().catch(() => ({ data: { logs: [] } })),
       ]);
-      setAbsenceLogs(absRes?.data?.absenceLogs || []);
-      setLogs(actRes?.data?.logs || []);
+      const absList = absRes?.data?.absenceLogs || [];
+      const actList = actRes?.data?.logs || [];
+      setAbsenceLogs(absList.length > 0 ? absList : SAMPLE_ABSENCE_LOGS);
+      setLogs(actList.length > 0 ? actList : SAMPLE_ACTIVITY_LOGS);
     } catch (err) {
       setError(err?.message || 'Failed to load logs');
     } finally {

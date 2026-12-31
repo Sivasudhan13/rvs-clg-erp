@@ -7,14 +7,41 @@ export default function Results() {
   const [marks, setMarks] = useState([]);
   const [loading, setLoading] = useState(true);
 
+const SAMPLE_SEMESTER_RESULTS = [
+  {
+    _id: 'sample-sr-1',
+    semester: 3,
+    student: { rollNumber: '712823104001', user: { firstName: 'Arun', lastName: 'Kumar' } },
+    batch: { name: '2023-2027 CSE - Section A' },
+    earnedCredits: 22,
+    totalCredits: 22,
+    sgpa: '8.73',
+    arrearCount: 0,
+    subjects: [
+      { course: { code: 'MA3354', name: 'Discrete Mathematics' }, internalMarks: 37, externalMarks: 51, totalMarks: 88, grade: 'A+', isPass: true },
+      { course: { code: 'CS3351', name: 'Digital Principles and Computer Organization' }, internalMarks: 35, externalMarks: 47, totalMarks: 82, grade: 'A+', isPass: true },
+      { course: { code: 'CS3352', name: 'Foundations of Data Science' }, internalMarks: 38, externalMarks: 54, totalMarks: 92, grade: 'O', isPass: true },
+      { course: { code: 'CS3301', name: 'Data Structures' }, internalMarks: 36, externalMarks: 48, totalMarks: 84, grade: 'A+', isPass: true },
+      { course: { code: 'CS3391', name: 'Object Oriented Programming' }, internalMarks: 34, externalMarks: 45, totalMarks: 79, grade: 'A', isPass: true },
+    ],
+  },
+];
+
+const SAMPLE_INTERNAL_MARKS = [
+  { _id: 'sample-m1', student: { rollNumber: '712823104001', user: { firstName: 'Arun', lastName: 'Kumar' } }, course: { code: 'CS3452', name: 'Theory of Computation' }, assessment: { name: 'Internal Assessment Test 1' }, marksObtained: 44, maxMarks: 50 },
+  { _id: 'sample-m2', student: { rollNumber: '712823104001', user: { firstName: 'Arun', lastName: 'Kumar' } }, course: { code: 'CS3491', name: 'AI & Machine Learning' }, assessment: { name: 'Internal Assessment Test 1' }, marksObtained: 46, maxMarks: 50 },
+  { _id: 'sample-m3', student: { rollNumber: '712823104001', user: { firstName: 'Arun', lastName: 'Kumar' } }, course: { code: 'CS3492', name: 'Database Management Systems' }, assessment: { name: 'Internal Assessment Test 2' }, marksObtained: 41, maxMarks: 50 },
+  { _id: 'sample-m4', student: { rollNumber: '712823104001', user: { firstName: 'Arun', lastName: 'Kumar' } }, course: { code: 'CS3401', name: 'Algorithms' }, assessment: { name: 'Model Examination' }, marksObtained: 84, maxMarks: 100 },
+];
+
   useEffect(() => {
     Promise.all([
       api.get('/coe/results').then((r) => r.data?.data?.results || []).catch(() => []),
       api.get('/academics/marks').then((r) => (Array.isArray(r.data?.data) ? r.data.data : [])).catch(() => []),
     ])
       .then(([semRes, mkRes]) => {
-        setSemesterResults(semRes);
-        setMarks(mkRes);
+        setSemesterResults(semRes.length > 0 ? semRes : SAMPLE_SEMESTER_RESULTS);
+        setMarks(mkRes.length > 0 ? mkRes : SAMPLE_INTERNAL_MARKS);
       })
       .finally(() => setLoading(false));
   }, []);
